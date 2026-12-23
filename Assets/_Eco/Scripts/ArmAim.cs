@@ -15,9 +15,13 @@ namespace Eco
         static readonly Vector3 ReadyArm = new Vector3(0.1f, -0.45f, 0.75f);
         static readonly Vector3 TuckedArm = new Vector3(0.25f, -0.75f, -0.55f);
 
+        // Centro da boca do cano, no espaço da arma.
+        static readonly Vector3 BarrelTip = new Vector3(0, -0.00995f, 0.00412f);
+
         readonly Transform upper, lower, hand, weapon;
         readonly float upperLength, lowerLength;
         float tuck;
+        Vector3 localTip;
 
         public ArmAim(Transform body)
         {
@@ -31,7 +35,7 @@ namespace Eco
 
         public void Apply(Actor actor, float scale)
         {
-            Vector3 forward = actor.Facing;
+            Vector3 forward = actor.AimFrom(upper.position);
             Quaternion facing = Quaternion.LookRotation(forward);
             Vector3 origin = upper.position;
             origin.y = 1;
@@ -53,7 +57,11 @@ namespace Eco
             Point(upper, lower, upperDirection);
             Point(lower, hand, aim);
             weapon.rotation = Quaternion.LookRotation(aim, Quaternion.AngleAxis(-pitch, facing * Vector3.right) * Vector3.up) * BarrelToForward;
+            localTip = Quaternion.Inverse(Quaternion.LookRotation(actor.Facing)) * (weapon.TransformPoint(BarrelTip) - actor.Position);
         }
+
+        /// Ponta do cano já girada para a mira deste quadro.
+        public Vector3 Tip(Actor actor) => actor.Position + Quaternion.LookRotation(actor.Facing) * localTip;
 
         static float ArmBlend(float t) => Mathf.Clamp01(t * 2);
         static float Pitch(float t) => Mathf.Clamp01(t * 2 - 1) * 84;

@@ -14,6 +14,8 @@ namespace Eco
         public float scale = 1;
         [Tooltip("O braço direito aponta a arma para onde o Actor mira")]
         public bool aims;
+        [Tooltip("Canos presos ao corpo (unidades do modelo). Os tiros alternam entre eles")]
+        public Vector3[] barrels;
         [Tooltip("Velocidade em que a animação de corrida toca no ritmo original")]
         public float stride = 6;
 

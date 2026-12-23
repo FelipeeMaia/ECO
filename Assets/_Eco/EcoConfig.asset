@@ -115,6 +115,7 @@ MonoBehaviour:
     glow: {fileID: 2100000, guid: 95c144f62af837d4d883bbad2c515d25, type: 2}
     scale: 0.76
     aims: 1
+    barrels: []
     stride: 6
     coverCenter: {x: 0.0006383552, y: 2.0727422, z: -0.069541425}
     coverSize: 1.05
@@ -129,6 +130,7 @@ MonoBehaviour:
     glow: {fileID: 2100000, guid: 3cfaa28648de6144da438ba425c1df49, type: 2}
     scale: 0.76
     aims: 1
+    barrels: []
     stride: 6
     coverCenter: {x: 0.0006383552, y: 2.0727422, z: -0.069541425}
     coverSize: 1.05
@@ -143,6 +145,7 @@ MonoBehaviour:
     glow: {fileID: 2100000, guid: 8d9e0138d4273714a9aec1f91101d4cf, type: 2}
     scale: 0.58
     aims: 0
+    barrels: []
     stride: 5
     coverCenter: {x: 0, y: 2.62, z: 0.42}
     coverSize: 1
@@ -157,6 +160,9 @@ MonoBehaviour:
     glow: {fileID: 2100000, guid: 8d9e0138d4273714a9aec1f91101d4cf, type: 2}
     scale: 0.6
     aims: 0
+    barrels:
+    - {x: 0.6, y: 2.33, z: 0.84}
+    - {x: -0.6, y: 2.33, z: 0.84}
     stride: 2.5
     coverCenter: {x: 0, y: 2.8, z: 0.22}
     coverSize: 1.1
@@ -171,6 +177,7 @@ MonoBehaviour:
     glow: {fileID: 2100000, guid: 8d9e0138d4273714a9aec1f91101d4cf, type: 2}
     scale: 0.8
     aims: 0
+    barrels: []
     stride: 2.2
     coverCenter: {x: 0, y: 2.5, z: 0}
     coverSize: 1.15

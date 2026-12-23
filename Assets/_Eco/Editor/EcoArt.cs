@@ -22,6 +22,7 @@ namespace Eco.EditorTools
             Astronauts(config);
             config.chaserModel = Mech("MechChaser", 0.58f, new Color(1f, 0.24f, 0.18f), new Vector3(0, 2.62f, 0.42f), 1f, "Run", "Kick", 5f, config);
             config.sentinelModel = Mech("MechSentinel", 0.6f, new Color(0.78f, 0.14f, 0.2f), new Vector3(0, 2.8f, 0.22f), 1.1f, "Walk", "Shoot_Small", 2.5f, config);
+            config.sentinelModel.barrels = new[] { new Vector3(0.6f, 2.33f, 0.84f), new Vector3(-0.6f, 2.33f, 0.84f) };
             config.mortarModel = Mech("MechMortar", 0.8f, new Color(0.72f, 0.27f, 0.12f), new Vector3(0, 2.5f, 0f), 1.15f, "Walk", "Shoot_Big", 2.2f, config);
 
             config.floorPieces = Pieces("floor", "floor-detail", "floor-panel");

@@ -22,7 +22,7 @@ namespace Eco
         EcoConfig config;
         Renderer[] renderers;
         Material[] materials;
-        int state;
+        int state, shots;
         float lift;
         bool dead;
 
@@ -45,11 +45,22 @@ namespace Eco
             view.animator.runtimeAnimatorController = spec.motion;
             view.animator.applyRootMotion = false;
             if (covered) view.CoverHead();
-            if (spec.aims) view.arm = new ArmAim(body.transform);
+            if (spec.aims)
+            {
+                view.arm = new ArmAim(body.transform);
+                actor.Muzzle = () => view.arm.Tip(actor);
+            }
+            else if (spec.barrels != null && spec.barrels.Length > 0) actor.Muzzle = view.NextBarrel;
             view.renderers = body.GetComponentsInChildren<Renderer>();
             view.materials = System.Array.ConvertAll(view.renderers, r => r.sharedMaterial);
             actor.Grounded = true;
             actor.Died += view.OnDied;
+        }
+
+        Vector3 NextBarrel()
+        {
+            Vector3 barrel = spec.barrels[shots++ % spec.barrels.Length] * spec.scale;
+            return actor.Position + Quaternion.LookRotation(actor.Facing) * barrel;
         }
 
         void CoverHead()

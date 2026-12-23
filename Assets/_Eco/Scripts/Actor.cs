@@ -41,6 +41,9 @@ namespace Eco
         public int Reflected { get; set; }
         public float DamageMultiplier { get; set; } = 1;
 
+        /// Ponta da arma no mundo. Sem modelo armado, o tiro sai da frente do corpo.
+        public Func<Vector3> Muzzle { get; set; }
+
         public event Action<Vector3> Dashed;
         public event Action<Actor> Damaged;
         public event Action<Actor> Died;
@@ -52,6 +55,7 @@ namespace Eco
         Vector3 move;
         Vector3 dashDirection;
         Vector3 knockback;
+        float aimDistance = 8;
         float dashLeft, nextDash, nextFire, invulnerableUntil, flashUntil, bobPhase;
         bool flashing;
 
@@ -78,10 +82,17 @@ namespace Eco
 
         internal void SetMove(Vector3 direction) => move = Vector3.ClampMagnitude(Flat(direction), 1);
 
+        /// Direção de um ponto do corpo até o alvo da mira.
+        public Vector3 AimFrom(Vector3 point) =>
+            Flat(Position + Facing * Mathf.Max(aimDistance, 3f) - point).normalized;
+
         internal void SetFacing(Vector3 direction)
         {
             direction = Flat(direction);
-            if (direction.sqrMagnitude > 0.001f) Facing = direction.normalized;
+            if (direction.sqrMagnitude < 0.001f) return;
+            Facing = direction.normalized;
+            // Direções unitárias não dizem a que distância está o alvo.
+            if (direction.magnitude > 1.5f) aimDistance = direction.magnitude;
         }
 
         /// Ataques sem projétil também contam para a animação.
@@ -98,8 +109,16 @@ namespace Eco
         {
             if (Dead) return;
             LastFireTime = Time.time;
-            Bullets.Instance.Spawn(this, direction, radius + 0.4f);
-            knockback -= direction * 1.2f;
+            Vector3 muzzle = Position + Vector3.up + direction * (radius + 0.4f);
+            float alignment = Vector3.Dot(direction, Facing);
+            if (Muzzle != null && alignment > 0.5f)
+            {
+                muzzle = Muzzle();
+                muzzle.y = Mathf.Clamp(muzzle.y, 0.9f, 1.3f);
+                // O cano fica ao lado do corpo: o tiro reto converge para o ponto mirado.
+                if (alignment > 0.999f) direction = AimFrom(muzzle);
+            }
+            Bullets.Instance.Spawn(this, muzzle, direction);
         }
 
         internal void TryDash(Vector3 direction)

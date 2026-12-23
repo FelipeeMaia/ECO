@@ -26,15 +26,15 @@ namespace Eco
 
         void Awake() => Instance = this;
 
-        public void Spawn(Actor owner, Vector3 direction, float muzzle)
+        public void Spawn(Actor owner, Vector3 position, Vector3 direction)
         {
-            Vector3 origin = owner.Position + Vector3.up;
-            Vector3 position = origin + direction * muzzle;
+            Vector3 origin = owner.Position + Vector3.up * position.y;
+            Vector3 toMuzzle = position - origin;
             Vector3 velocity = direction * owner.bulletSpeed;
             // Varre do corpo até o cano: encostado na parede, o tiro morre nela em vez de nascer do outro lado.
-            if (Physics.SphereCast(origin, Radius, direction, out RaycastHit wall, muzzle, Actor.WallMask))
+            if (Physics.SphereCast(origin, Radius, toMuzzle.normalized, out RaycastHit wall, toMuzzle.magnitude, Actor.WallMask))
             {
-                Fx.Instance.Burst(origin + direction * wall.distance, owner.color, 4, 3f);
+                Fx.Instance.Burst(origin + toMuzzle.normalized * wall.distance, owner.color, 4, 3f);
                 return;
             }
 
