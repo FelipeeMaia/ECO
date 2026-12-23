@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb5006fe56f925b489df397bb68f2320, type: 3}
+  m_Name: EcoConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Eco.EcoConfig
+  playerHealth: 6
+  playerSpeed: 7.5
+  acceleration: 75
+  dashSpeed: 24
+  dashTime: 0.16
+  dashCooldown: 0.55
+  fireInterval: 0.13
+  bulletSpeed: 30
+  hitInvulnerability: 0.8
+  healPerRoom: 1
+  chaserHealth: 4
+  chaserSpeed: 5.2
+  sentinelHealth: 5
+  sentinelSpeed: 3.2
+  mortarHealth: 6
+  mortarSpeed: 2.2
+  hostileBulletSpeed: 12
+  attackTokens: 2
+  echoHealth: 45
+  echoSpeed: 6.5
+  echoBulletSpeed: 16
+  echoReaction: 0.2
+  echoTelegraph: 0.4
+  combatRooms: 3
+  baseEnemies: 3
+  enemiesPerRoom: 2
+  hitStop: 0.05
+  shakeOnHurt: 0.6
+  shakeOnKill: 0.25
+  shakeOnFire: 0.04
+  floor: {fileID: 2100000, guid: cdf3a98b25cb23e4a965cff5844d6ab2, type: 2}
+  wall: {fileID: 2100000, guid: fb8d481280fd4bd46b598fe1b96e6afe, type: 2}
+  prop: {fileID: 2100000, guid: 6b2297d1fc0e03b42bed512d29a1cdbc, type: 2}
+  dark: {fileID: 2100000, guid: d59c9266bc2bac54fa8cac4489091133, type: 2}
+  gate: {fileID: 2100000, guid: 80bb78593cfc0af4ea4deecd34d29069, type: 2}
+  player: {fileID: 2100000, guid: a0a2ee3277d07b349b33af062cb44d4c, type: 2}
+  accent: {fileID: 2100000, guid: 95c144f62af837d4d883bbad2c515d25, type: 2}
+  hostile: {fileID: 2100000, guid: 8d9e0138d4273714a9aec1f91101d4cf, type: 2}
+  hostileBody: {fileID: 2100000, guid: 6019d0e9aa017d94eacdd7383cd91389, type: 2}
+  echo: {fileID: 2100000, guid: 3cfaa28648de6144da438ba425c1df49, type: 2}
+  echoBody: {fileID: 2100000, guid: ed943607ca0975e4cb5f0f709ea9bcf3, type: 2}
+  flash: {fileID: 2100000, guid: 70b34096360e7f94d97788d0bb7d45f0, type: 2}
+  telegraph: {fileID: 2100000, guid: 851a0a02c88ca2547800929fce7e0bfc, type: 2}
+  particle: {fileID: 2100000, guid: c295d4f782dcef943a0d5d2796e0f8a6, type: 2}

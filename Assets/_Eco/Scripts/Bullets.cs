@@ -1,0 +1,120 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Eco
+{
+    /// Projéteis em pool, sem Rigidbody: varredura contra paredes e distância contra atores.
+    public class Bullets : MonoBehaviour
+    {
+        public static Bullets Instance { get; private set; }
+
+        class Bullet
+        {
+            public Transform view;
+            public Renderer renderer;
+            public Vector3 position, velocity;
+            public Team team;
+            public Color color;
+            public float life;
+        }
+
+        const float Radius = 0.14f;
+        readonly List<Bullet> live = new List<Bullet>();
+        readonly Stack<Bullet> pool = new Stack<Bullet>();
+
+        void Awake() => Instance = this;
+
+        public void Spawn(Actor owner, Vector3 position, Vector3 velocity)
+        {
+            Bullet b = pool.Count > 0 ? pool.Pop() : Create();
+            b.position = position;
+            b.velocity = velocity;
+            b.team = owner.team;
+            b.color = owner.color;
+            b.life = 2.5f;
+            b.renderer.sharedMaterial = owner.bulletMaterial;
+            b.view.SetPositionAndRotation(position, Quaternion.LookRotation(velocity));
+            b.view.localScale = owner.team == Team.Player ? new Vector3(0.14f, 0.14f, 0.8f) : new Vector3(0.32f, 0.32f, 0.55f);
+            b.view.gameObject.SetActive(true);
+            live.Add(b);
+        }
+
+        Bullet Create()
+        {
+            GameObject go = Shapes.Make(PrimitiveType.Cube, transform, Vector3.zero, Vector3.one, null);
+            Renderer r = go.GetComponent<Renderer>();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return new Bullet { view = go.transform, renderer = r };
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            for (int i = live.Count - 1; i >= 0; i--)
+            {
+                Bullet b = live[i];
+                b.life -= dt;
+                if (b.life <= 0 || Step(b, b.velocity * dt))
+                {
+                    b.view.gameObject.SetActive(false);
+                    live.RemoveAt(i);
+                    pool.Push(b);
+                }
+            }
+        }
+
+        bool Step(Bullet b, Vector3 delta)
+        {
+            float length = delta.magnitude;
+            if (length <= 0) return false;
+            Vector3 direction = delta / length;
+
+            bool wall = Physics.SphereCast(b.position, Radius, direction, out RaycastHit hit, length, Actor.WallMask);
+            if (wall) length = hit.distance;
+
+            for (int i = Actor.All.Count - 1; i >= 0; i--)
+            {
+                Actor a = Actor.All[i];
+                if (a.team == b.team || a.Dead) continue;
+                Vector3 to = Actor.Flat(a.Position - b.position);
+                float along = Mathf.Clamp(Vector3.Dot(to, direction), 0, length);
+                if ((to - direction * along).magnitude > a.radius + Radius) continue;
+                if (!a.Hurt(1, direction * 5)) continue;
+                Fx.Instance.Burst(b.position + direction * along, b.color, 6, 5f);
+                Sfx.Play(Sound.Hit, 0.35f);
+                return true;
+            }
+
+            b.position += direction * length;
+            b.view.position = b.position;
+            if (wall) Fx.Instance.Burst(b.position, b.color, 4, 3f);
+            return wall;
+        }
+
+        /// Há um tiro inimigo prestes a acertar este ator?
+        public bool Incoming(Actor target, float horizon, out Vector3 direction)
+        {
+            foreach (Bullet b in live)
+            {
+                if (b.team == target.team) continue;
+                direction = b.velocity.normalized;
+                Vector3 to = Actor.Flat(target.Position - b.position);
+                float along = Vector3.Dot(to, direction);
+                if (along < 0 || along > b.velocity.magnitude * horizon) continue;
+                if ((to - direction * along).magnitude < target.radius + 0.4f) return true;
+            }
+            direction = Vector3.zero;
+            return false;
+        }
+
+        public void Clear()
+        {
+            foreach (Bullet b in live)
+            {
+                b.view.gameObject.SetActive(false);
+                pool.Push(b);
+            }
+            live.Clear();
+        }
+    }
+}

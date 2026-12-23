@@ -1,0 +1,125 @@
+using System;
+using UnityEngine;
+
+namespace Eco
+{
+    public enum DodgeSide { Left, Right, Back, Forward }
+
+    /// O que a estação aprendeu sobre o jogador. Direções são relativas à ameaça mais próxima.
+    [Serializable]
+    public class PlayerProfile
+    {
+        const string Key = "eco.profile";
+        const float MinimumCombatTime = 8f;
+
+        public float combatTime;
+        public float distanceTime;
+        public float fireTime;
+        public float strafeSigned;
+        public float strafeTotal;
+        public float[] dodges = new float[4];
+
+        public float DodgeCount => dodges[0] + dodges[1] + dodges[2] + dodges[3];
+        public float PreferredDistance => combatTime > 1 ? distanceTime / combatTime : 8f;
+        public float FireUptime => combatTime > 1 ? fireTime / combatTime : 0.6f;
+        /// -1 circula sempre para a esquerda, +1 sempre para a direita.
+        public float StrafeBias => strafeTotal > 1 ? strafeSigned / strafeTotal : 0;
+        public bool Reliable => combatTime >= MinimumCombatTime;
+
+        public DodgeSide FavoriteDodge
+        {
+            get
+            {
+                int best = 0;
+                for (int i = 1; i < 4; i++) if (dodges[i] > dodges[best]) best = i;
+                return (DodgeSide)best;
+            }
+        }
+
+        /// Quão previsível é a esquiva (0 a 1). A suavização evita certeza com poucas amostras.
+        public float Predictability => (dodges[(int)FavoriteDodge] + 0.5f) / (DodgeCount + 2f);
+
+        public void Sample(Vector3 toThreat, Vector3 velocity, bool firing, float dt)
+        {
+            combatTime += dt;
+            distanceTime += toThreat.magnitude * dt;
+            if (firing) fireTime += dt;
+            float side = Vector3.Dot(velocity, RightOf(toThreat));
+            strafeSigned += side * dt;
+            strafeTotal += Mathf.Abs(side) * dt;
+        }
+
+        public void AddDodge(Vector3 toThreat, Vector3 direction) => dodges[(int)Classify(toThreat, direction)]++;
+
+        public static DodgeSide Classify(Vector3 toThreat, Vector3 direction)
+        {
+            float side = Vector3.Dot(direction, RightOf(toThreat));
+            float front = Vector3.Dot(direction, toThreat.normalized);
+            if (Mathf.Abs(side) >= Mathf.Abs(front)) return side < 0 ? DodgeSide.Left : DodgeSide.Right;
+            return front < 0 ? DodgeSide.Back : DodgeSide.Forward;
+        }
+
+        public static Vector3 Direction(DodgeSide side, Vector3 toThreat)
+        {
+            Vector3 forward = toThreat.normalized;
+            switch (side)
+            {
+                case DodgeSide.Left: return -RightOf(toThreat);
+                case DodgeSide.Right: return RightOf(toThreat);
+                case DodgeSide.Back: return -forward;
+                default: return forward;
+            }
+        }
+
+        /// Sorteia uma esquiva com as mesmas proporções do jogador.
+        public DodgeSide SampleDodge()
+        {
+            float roll = UnityEngine.Random.value * (DodgeCount + 2f);
+            for (int i = 0; i < 4; i++)
+            {
+                roll -= dodges[i] + 0.5f;
+                if (roll <= 0) return (DodgeSide)i;
+            }
+            return FavoriteDodge;
+        }
+
+        static Vector3 RightOf(Vector3 forward) => Vector3.Cross(Vector3.up, forward).normalized;
+
+        public static PlayerProfile Load()
+        {
+            string json = PlayerPrefs.GetString(Key, "");
+            return string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<PlayerProfile>(json);
+        }
+
+        public void Save()
+        {
+            if (!Reliable) return;
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(this));
+            PlayerPrefs.Save();
+        }
+
+        public static void Forget() => PlayerPrefs.DeleteKey(Key);
+
+        public string Describe()
+        {
+            string dodge = DodgeCount < 1
+                ? "quase não esquiva"
+                : $"esquiva {Name(FavoriteDodge)} ({dodges[(int)FavoriteDodge] / DodgeCount:P0})";
+            string strafe = Mathf.Abs(StrafeBias) < 0.2f
+                ? "circula para os dois lados"
+                : $"circula para a {(StrafeBias < 0 ? "esquerda" : "direita")}";
+            return $"{dodge}\n{strafe}\nluta a {PreferredDistance:0.0} m\natira {FireUptime:P0} do tempo";
+        }
+
+        static string Name(DodgeSide side)
+        {
+            switch (side)
+            {
+                case DodgeSide.Left: return "para a esquerda";
+                case DodgeSide.Right: return "para a direita";
+                case DodgeSide.Back: return "para trás";
+                default: return "para a frente";
+            }
+        }
+    }
+}

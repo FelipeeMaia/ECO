@@ -1,0 +1,70 @@
+using UnityEngine;
+
+namespace Eco
+{
+    /// Todos os números de design em um só lugar. Edite em Assets/_Eco/EcoConfig.asset.
+    [CreateAssetMenu(menuName = "ECO/Config")]
+    public class EcoConfig : ScriptableObject
+    {
+        [Header("Jogador")]
+        public float playerHealth = 6;
+        public float playerSpeed = 7.5f;
+        public float acceleration = 75f;
+        public float dashSpeed = 24f;
+        public float dashTime = 0.16f;
+        public float dashCooldown = 0.55f;
+        public float fireInterval = 0.13f;
+        public float bulletSpeed = 30f;
+        public float hitInvulnerability = 0.8f;
+        public float healPerRoom = 1f;
+
+        [Header("Inimigos")]
+        public float chaserHealth = 4;
+        public float chaserSpeed = 5.2f;
+        public float sentinelHealth = 5;
+        public float sentinelSpeed = 3.2f;
+        public float mortarHealth = 6;
+        public float mortarSpeed = 2.2f;
+        public float hostileBulletSpeed = 12f;
+        [Tooltip("Quantos inimigos podem atacar ao mesmo tempo")]
+        public int attackTokens = 2;
+
+        [Header("Eco")]
+        public float echoHealth = 45;
+        public float echoSpeed = 6.5f;
+        public float echoBulletSpeed = 16f;
+        [Tooltip("Atraso para reagir a um tiro. Menor = mais difícil")]
+        public float echoReaction = 0.2f;
+        [Tooltip("Tempo de aviso antes de cada rajada")]
+        public float echoTelegraph = 0.4f;
+
+        [Header("Estação")]
+        [Range(1, 6)] public int combatRooms = 3;
+        public int baseEnemies = 3;
+        public int enemiesPerRoom = 2;
+
+        [Header("Impacto")]
+        public float hitStop = 0.05f;
+        public float shakeOnHurt = 0.6f;
+        public float shakeOnKill = 0.25f;
+        public float shakeOnFire = 0.04f;
+
+        [Header("Materiais")]
+        public Material floor;
+        public Material wall;
+        public Material prop;
+        public Material dark;
+        public Material gate;
+        public Material player;
+        public Material accent;
+        public Material hostile;
+        public Material hostileBody;
+        public Material echo;
+        public Material echoBody;
+        public Material flash;
+        public Material telegraph;
+        public Material particle;
+
+        public float DashDistance => dashSpeed * dashTime;
+    }
+}
