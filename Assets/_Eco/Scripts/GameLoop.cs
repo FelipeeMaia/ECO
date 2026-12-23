@@ -264,10 +264,10 @@ namespace Eco
                 if (skipped) break;
                 HabitShown?.Invoke(read);
                 EchoBrain.Demonstrate(read);
-                yield return Hold(0.75f);
+                yield return Hold(0.95f);
             }
             if (!skipped) HabitShown?.Invoke(null);
-            yield return Hold(1.8f);
+            yield return Hold(2.2f);
             SetCinematic(false);
 
             IEnumerator Hold(float seconds)
