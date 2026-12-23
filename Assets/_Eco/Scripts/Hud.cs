@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -8,8 +9,14 @@ namespace Eco
     public class Hud : MonoBehaviour
     {
         GameLoop game;
-        VisualElement pips, bossBar, bossFill, overlay, hurt;
-        Label objective, seed, habits, announce, title, subtitle, report, prompt, debug;
+        VisualElement pips, bossBar, bossFill, badgeRow, overlay, hurt;
+        VisualElement known, knownRows, toast, barTop, barBottom, introRows;
+        Label toastPhrase, introLead, introClose;
+        readonly List<HabitBadge> badges = new List<HabitBadge>();
+        string knownShown;
+        int readsShown = -1;
+        float toastUntil, bars;
+        Label objective, seed, announce, title, subtitle, report, prompt, debug;
         float shownHealth = -1, bossShown = 1, hurtAlpha, announceUntil;
 
         void Start()
@@ -19,6 +26,9 @@ namespace Eco
             game.StateChanged += Refresh;
             game.Player.Damaged += _ => hurtAlpha = 0.9f;
             game.EchoArrived += echo => echo.Announced += Announce;
+            game.HabitRegistered += ShowToast;
+            game.CinematicChanged += on => { if (on) ClearIntro(); };
+            game.HabitShown += ShowIntro;
             Refresh(game.State);
         }
 
@@ -61,12 +71,20 @@ namespace Eco
             bossFill.style.height = Length.Percent(100);
             bossFill.style.backgroundColor = Palette.Echo;
             track.Add(bossFill);
-            habits = Text(bossBar, 21, FontStyle.Normal);
-            habits.style.unityTextAlign = TextAnchor.MiddleCenter;
-            habits.style.marginTop = 4;
+            badgeRow = new VisualElement { pickingMode = PickingMode.Ignore };
+            badgeRow.style.flexDirection = FlexDirection.Row;
+            badgeRow.style.justifyContent = Justify.Center;
+            badgeRow.style.paddingTop = 14;
+            badgeRow.style.paddingBottom = 8;
+            badgeRow.style.backgroundColor = Palette.Shadow.WithAlpha(0.6f);
+            bossBar.Add(badgeRow);
+
+            BuildKnown(root);
+            BuildToast(root);
+            BuildIntro(root);
 
             announce = Text(root, 40, FontStyle.Bold);
-            Place(announce, null, 150);
+            Place(announce, null, 225);
             announce.style.left = announce.style.right = 0;
             announce.style.unityTextAlign = TextAnchor.UpperCenter;
             announce.style.textShadow = new TextShadow { offset = new Vector2(0, 3), blurRadius = 6, color = Palette.Shadow };
@@ -148,8 +166,13 @@ namespace Eco
             {
                 bossShown = Mathf.Lerp(bossShown, game.Echo.Health / game.Echo.maxHealth, 1 - Mathf.Exp(-10 * dt));
                 bossFill.style.width = Length.Percent(bossShown * 100);
-                habits.text = HabitList();
+                TickBadges(dt);
             }
+            else readsShown = -1;
+            bossBar.style.opacity = game.Cinematic ? 0 : 1;
+            TickKnown(!boss && game.State == RunState.Running);
+            TickToast();
+            TickIntro(dt);
 
             objective.style.display = boss ? DisplayStyle.None : DisplayStyle.Flex;
             float left = game.State == RunState.Running ? announceUntil - Time.time : 0;
@@ -163,22 +186,180 @@ namespace Eco
                     + "\n\nMEMÓRIA DO ECO\n" + (game.Previous != null ? game.Previous.Describe() : "vazia: aprende ao vivo");
         }
 
-        void Announce(string text, bool good)
+        void Announce(string text, EchoBrain.Tone tone)
         {
             announce.text = text;
-            announce.style.color = good ? Palette.Accent : Palette.Echo;
+            announce.style.color = tone == EchoBrain.Tone.Good ? Palette.Accent : tone == EchoBrain.Tone.Bad ? Palette.Hostile : Palette.Echo;
             announceUntil = Time.time + 1.7f;
         }
 
-        string HabitList()
+        void TickBadges(float dt)
         {
-            var line = new System.Text.StringBuilder();
-            foreach (EchoBrain.Read r in game.EchoBrain.reads)
+            EchoBrain echo = game.EchoBrain;
+            if (readsShown != echo.ReadsVersion)
             {
-                if (line.Length > 0) line.Append("   |   ");
-                line.Append(r.broken ? $"<s><alpha=#66>{r.phrase}</s><alpha=#FF>" : r.phrase);
+                readsShown = echo.ReadsVersion;
+                badges.Clear();
+                badgeRow.Clear();
+                foreach (EchoBrain.Read read in echo.reads)
+                {
+                    var badge = new HabitBadge(read, game.config.beatsToBreakHabit);
+                    badges.Add(badge);
+                    badgeRow.Add(badge);
+                }
             }
-            return line.ToString();
+            foreach (HabitBadge badge in badges) badge.Tick(echo.Active == badge.read, dt);
+        }
+
+        // ---- Painel permanente: o que o Eco já sabe
+
+        void BuildKnown(VisualElement root)
+        {
+            known = new VisualElement { pickingMode = PickingMode.Ignore };
+            known.style.position = Position.Absolute;
+            known.style.left = 32;
+            known.style.bottom = 28;
+            root.Add(known);
+            Label heading = Text(known, 15, FontStyle.Bold);
+            heading.text = "O ECO SABE QUE VOCÊ";
+            heading.style.color = Palette.Echo;
+            heading.style.marginBottom = 4;
+            knownRows = new VisualElement { pickingMode = PickingMode.Ignore };
+            known.Add(knownRows);
+        }
+
+        void TickKnown(bool visible)
+        {
+            known.style.display = visible && game.Known.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            string signature = "";
+            foreach (HabitInfo h in game.Known) signature += h.phrase + "|";
+            if (signature == knownShown) return;
+            knownShown = signature;
+            knownRows.Clear();
+            foreach (HabitInfo h in game.Known) knownRows.Add(Row(h, 24, 17, Palette.Player));
+        }
+
+        static VisualElement Row(HabitInfo info, float iconSize, float textSize, Color textColor)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+            row.style.marginTop = row.style.marginBottom = 3;
+            row.Add(new HabitIcon(info, iconSize, Palette.Echo));
+            Label text = Text(row, textSize, FontStyle.Normal);
+            text.text = info.phrase;
+            text.style.color = textColor;
+            text.style.marginLeft = 10;
+            return row;
+        }
+
+        // ---- Aviso de hábito registrado
+
+        void BuildToast(VisualElement root)
+        {
+            var line = new VisualElement { pickingMode = PickingMode.Ignore };
+            line.style.position = Position.Absolute;
+            line.style.left = line.style.right = 0;
+            line.style.bottom = 110;
+            line.style.alignItems = Align.Center;
+            root.Add(line);
+            toast = new VisualElement { pickingMode = PickingMode.Ignore };
+            toast.style.flexDirection = FlexDirection.Row;
+            toast.style.alignItems = Align.Center;
+            toast.style.backgroundColor = Palette.Shadow.WithAlpha(0.88f);
+            toast.style.borderLeftWidth = 5;
+            toast.style.borderLeftColor = Palette.Echo;
+            toast.style.paddingLeft = toast.style.paddingRight = 20;
+            toast.style.paddingTop = toast.style.paddingBottom = 10;
+            toast.style.opacity = 0;
+            line.Add(toast);
+        }
+
+        void ShowToast(HabitInfo info)
+        {
+            toast.Clear();
+            toast.Add(new HabitIcon(info, 42, Palette.Echo));
+            var words = new VisualElement { pickingMode = PickingMode.Ignore };
+            words.style.marginLeft = 16;
+            toast.Add(words);
+            Label heading = Text(words, 16, FontStyle.Bold);
+            heading.text = "HÁBITO REGISTRADO";
+            heading.style.color = Palette.Echo;
+            toastPhrase = Text(words, 24, FontStyle.Bold);
+            toastPhrase.text = "Você " + info.phrase;
+            toastUntil = Time.time + 2.8f;
+        }
+
+        void TickToast()
+        {
+            float left = game.State == RunState.Running && !game.Cinematic ? toastUntil - Time.time : 0;
+            toast.style.opacity = Mathf.Clamp01(left * 3);
+            toast.style.translate = new Translate(0, Mathf.Clamp01(left - 2.55f) * 160);
+        }
+
+        // ---- Apresentação do Eco
+
+        void BuildIntro(VisualElement root)
+        {
+            barTop = Band(root);
+            barTop.style.top = 0;
+            barBottom = Band(root);
+            barBottom.style.bottom = 0;
+            barTop.style.alignItems = barBottom.style.alignItems = Align.Center;
+            barTop.style.justifyContent = barBottom.style.justifyContent = Justify.Center;
+            introLead = Text(barTop, 34, FontStyle.Bold);
+            introLead.style.color = Palette.Echo;
+            introRows = new VisualElement { pickingMode = PickingMode.Ignore };
+            introRows.style.flexDirection = FlexDirection.Row;
+            barBottom.Add(introRows);
+            introClose = Text(barBottom, 28, FontStyle.Bold);
+            introClose.style.color = Palette.Accent;
+            Label skip = Text(barBottom, 14, FontStyle.Normal);
+            skip.text = "ESPAÇO para pular";
+            skip.style.position = Position.Absolute;
+            skip.style.right = 24;
+            skip.style.bottom = 12;
+            skip.style.opacity = 0.6f;
+
+            VisualElement Band(VisualElement parent)
+            {
+                var band = new VisualElement { pickingMode = PickingMode.Ignore };
+                band.style.position = Position.Absolute;
+                band.style.left = band.style.right = 0;
+                band.style.height = 0;
+                band.style.overflow = Overflow.Hidden;
+                band.style.backgroundColor = Palette.Shadow;
+                parent.Add(band);
+                return band;
+            }
+        }
+
+        void ClearIntro()
+        {
+            introLead.text = "ELE SABE QUE VOCÊ...";
+            introClose.text = "";
+            introRows.Clear();
+        }
+
+        void ShowIntro(HabitInfo info)
+        {
+            if (info == null)
+            {
+                introLead.text = "ELE LUTA COMO VOCÊ";
+                introClose.text = "Deixe de ser você.";
+                return;
+            }
+            VisualElement row = Row(info, 40, 24, Palette.Player);
+            row.style.marginLeft = row.style.marginRight = 24;
+            introRows.Add(row);
+        }
+
+        void TickIntro(float dt)
+        {
+            bars = Mathf.MoveTowards(bars, game.Cinematic ? 1 : 0, dt * 3.5f);
+            float eased = bars * bars * (3 - 2 * bars);
+            barTop.style.height = eased * 110;
+            barBottom.style.height = eased * 150;
         }
         void DrawPips(float health)
         {

@@ -58,6 +58,7 @@ namespace Eco.EditorTools
             loop.config = config;
             loop.fx = fx;
             loop.cameraTarget = target;
+            loop.rig = Object.FindAnyObjectByType<CinemachineCamera>();
             loop.station = new GameObject("Station").AddComponent<Station>();
 
             var hud = new GameObject("HUD");

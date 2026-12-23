@@ -44,6 +44,8 @@ namespace Eco
             dash.Enable();
         }
 
+        public bool SkipPressed => dash.WasPressedThisFrame();
+
         public void BeginEchoFight() => EchoFight = new PlayerProfile();
 
         void OnDestroy()
@@ -56,7 +58,8 @@ namespace Eco
 
         void Update()
         {
-            if (GameLoop.Instance.State != RunState.Running || GameLoop.Instance.Paused) return;
+            GameLoop game = GameLoop.Instance;
+            if (game.State != RunState.Running || game.Paused || game.Cinematic) return;
 
             Vector2 m = move.ReadValue<Vector2>();
             var direction = new Vector3(m.x, 0, m.y);

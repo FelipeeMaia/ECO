@@ -54,6 +54,24 @@ namespace Eco
             }
         }
 
+        /// Solta um pedaço existente, que voa, encolhe e some.
+        public void Scatter(Transform part, Vector3 velocity) => StartCoroutine(Fly(part, velocity));
+
+        static IEnumerator Fly(Transform part, Vector3 velocity)
+        {
+            Vector3 size = part.localScale;
+            const float life = 0.7f;
+            for (float t = 0; t < life; t += Time.deltaTime)
+            {
+                velocity.y -= 9 * Time.deltaTime;
+                part.position += velocity * Time.deltaTime;
+                part.Rotate(velocity * (90 * Time.deltaTime), Space.World);
+                part.localScale = size * (1 - t / life);
+                yield return null;
+            }
+            Destroy(part.gameObject);
+        }
+
         /// Peças que voam, quicam, viram luz e são sugadas pela porta de saída da sala.
         public void Debris(Vector3 position, Material material, int count, float size, Room room)
         {

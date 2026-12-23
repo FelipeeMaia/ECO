@@ -10,16 +10,23 @@ namespace Eco
     /// Com metade da vida, o Eco troca os hábitos antigos pelos que viu nesta luta.
     public class EchoBrain : EnemyBrain
     {
-        public class Read
+        public enum Tone { Echo, Good, Bad }
+
+        /// Um hábito que o Eco está explorando.
+        public class Read : HabitInfo
         {
-            public Habit habit;
-            public string phrase;
             public int beaten;
             public bool broken;
+
+            public Read(PlayerProfile p, Habit h) : base(p, h) { }
         }
 
         public readonly List<Read> reads = new List<Read>();
-        public event Action<string, bool> Announced;
+        /// Muda quando a lista inteira é trocada.
+        public int ReadsVersion { get; private set; }
+        /// Hábito explorado pelo ataque atual.
+        public Read Active { get; private set; }
+        public event Action<string, Tone> Announced;
 
         PlayerProfile memory;
         PlayerProfile thisFight;
@@ -27,7 +34,7 @@ namespace Eco
         GameObject shield;
         float reactAt = -1;
         Vector3 threat;
-        bool useHabit = true, relearned, staggered, rushing;
+        bool useHabit = true, relearned, staggered, rushing, fighting, caught;
         int nextRead, hits;
 
         bool Enraged => actor.Health < actor.maxHealth * 0.5f;
@@ -59,18 +66,61 @@ namespace Eco
         }
 
         void OnTargetDashed(Vector3 direction) => predictor.Observe(PlayerProfile.Classify(-ToTarget, direction));
-        void OnTargetHurt(Actor a) => hits++;
+        void OnTargetHurt(Actor a)
+        {
+            hits++;
+            if (Active != null && Active.habit != Habit.TriggerHappy) Catch();
+        }
+
+        /// O hábito funcionou contra o jogador: avisa na hora, uma vez por ataque.
+        void Catch()
+        {
+            if (caught) return;
+            caught = true;
+            Announced?.Invoke("PREVISÍVEL", Tone.Bad);
+            Sfx.Play(Sound.Caught, 0.7f);
+        }
 
         void ReadHabits(PlayerProfile profile)
         {
+            List<Habit> found = Habits.Strongest(profile, 3);
+            if (found.Count == 0 && reads.Count > 0) return;
             reads.Clear();
             nextRead = 0;
-            foreach (Habit h in Habits.Strongest(profile, 3))
-                reads.Add(new Read { habit = h, phrase = Habits.Phrase(profile, h) });
+            foreach (Habit h in found) reads.Add(new Read(profile, h));
+            ReadsVersion++;
+        }
+
+        /// Termina a apresentação e começa a luta.
+        public void BeginFight()
+        {
+            fighting = true;
+            nextAttack = Time.time + 0.8f;
+        }
+
+        /// Na apresentação, o Eco repete o gesto do hábito que está sendo mostrado.
+        public void Demonstrate(HabitInfo info)
+        {
+            Vector3 toward = ToTarget.normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, toward);
+            switch (info.habit)
+            {
+                case Habit.DodgeSide: actor.StartDash(Quaternion.Euler(0, info.turn, 0) * toward); break;
+                case Habit.Circling: actor.StartDash(info.mirrored ? -side : side); break;
+                case Habit.RetreatWhenHurt:
+                case Habit.FarRange: actor.StartDash(-toward); break;
+                case Habit.CloseRange: actor.StartDash(toward); break;
+                default: Fx.Instance.Burst(actor.Position + Vector3.up, Palette.Echo, 24, 6); break;
+            }
         }
 
         protected override void Think()
         {
+            if (!fighting)
+            {
+                actor.Do(new AimCommand(ToTarget));
+                return;
+            }
             if (staggered) return;
             React();
             if (rushing) return;
@@ -116,20 +166,33 @@ namespace Eco
             else
             {
                 hits = 0;
+                caught = false;
                 actor.Reflected = 0;
-                Announced?.Invoke("VOCÊ " + read.phrase.ToUpperInvariant(), false);
+                Active = read;
+                Announced?.Invoke("VOCÊ " + read.phrase.ToUpperInvariant(), Tone.Echo);
                 yield return Exploit(read.habit);
                 yield return new WaitForSeconds(0.5f);
                 bool resisted = read.habit == Habit.TriggerHappy ? actor.Reflected <= 2 : hits == 0;
-                if (resisted && ++read.beaten >= config.beatsToBreakHabit)
-                {
-                    read.broken = true;
-                    Announced?.Invoke("HÁBITO QUEBRADO", true);
-                    yield return Stagger();
-                }
+                if (!resisted) Catch();
+                Active = null;
+                if (resisted) yield return Resist(read);
             }
             nextAttack = Time.time + Random.Range(0.5f, 1f) * (Enraged ? 0.75f : 1f);
             attacking = false;
+        }
+
+        IEnumerator Resist(Read read)
+        {
+            read.beaten++;
+            if (read.beaten < config.beatsToBreakHabit)
+            {
+                Announced?.Invoke($"RESISTIU  {read.beaten}/{config.beatsToBreakHabit}", Tone.Good);
+                Sfx.Play(Sound.Resist, 0.8f);
+                yield break;
+            }
+            read.broken = true;
+            Announced?.Invoke("HÁBITO QUEBRADO", Tone.Good);
+            yield return Stagger();
         }
 
         Read NextRead()
@@ -161,7 +224,7 @@ namespace Eco
         IEnumerator Relearn()
         {
             relearned = true;
-            Announced?.Invoke("O ECO ESTÁ REAPRENDENDO", false);
+            Announced?.Invoke("O ECO ESTÁ REAPRENDENDO", Tone.Echo);
             Sfx.Play(Sound.Echo, 0.9f);
             shield = MakeShield();
             actor.Reflecting = true;

@@ -29,7 +29,7 @@ The game tracks eight habits: which way you dodge, dodging too early, retreating
 - **Prediction:** it follows the sequence of your dodges, so simply switching sides is not enough.
 - **Relearning:** at half health it drops what it knew and uses what it saw in the current fight.
 
-Your profile carries over between runs, so each Echo is based on your previous attempt.
+While you fight, the game tells you when a habit is registered. The Echo mixes the current run with a fading memory of the previous one, introduces itself by acting out your habits, and wears one ring of light per habit: resisting cracks the ring, breaking the habit shatters it.
 
 ## Where to look
 

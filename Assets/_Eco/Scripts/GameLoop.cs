@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -18,6 +20,7 @@ namespace Eco
         public Station station;
         public Fx fx;
         public Transform cameraTarget;
+        public CinemachineCamera rig;
         [Tooltip("0 = semente aleatória a cada partida")] public int fixedSeed;
 
         public RunState State { get; private set; } = RunState.Ready;
@@ -31,6 +34,21 @@ namespace Eco
         public float RunTime { get; private set; }
         public event Action<RunState> StateChanged;
         public event Action<EchoBrain> EchoArrived;
+
+        /// Hábitos que o Eco usaria se aparecesse agora.
+        public List<HabitInfo> Known { get; } = new List<HabitInfo>();
+        public event Action<HabitInfo> HabitRegistered;
+
+        /// Apresentação do Eco: o jogador assiste.
+        public bool Cinematic { get; private set; }
+        public event Action<bool> CinematicChanged;
+        public event Action<HabitInfo> HabitShown;
+
+        const float PastWeight = 0.5f;
+        const float StudyInterval = 1.5f;
+        const float RegisterGap = 5f;
+        readonly HashSet<Habit> registered = new HashSet<Habit>();
+        float nextStudy, nextRegister, normalFov;
 
         PlayerBrain brain;
         InputAction confirm, pause;
@@ -47,11 +65,14 @@ namespace Eco
             fx.Initialize(config);
             station.Build(config, fixedSeed != 0 ? fixedSeed : UnityEngine.Random.Range(1, 999999));
             Previous = PlayerProfile.Load();
+            normalFov = rig.Lens.FieldOfView;
 
             Player = Shapes.Player(station.rooms[0].center, transform, config);
             brain = Player.gameObject.AddComponent<PlayerBrain>();
             brain.Initialize(Player, config);
             Player.Died += _ => End(RunState.Lost);
+            if (Previous != null) Study();
+            foreach (HabitInfo h in Known) registered.Add(h.habit);
 
             confirm = new InputAction("Confirm", InputActionType.Button, "<Keyboard>/enter");
             confirm.AddBinding("<Keyboard>/r");
@@ -86,13 +107,52 @@ namespace Eco
             if (Paused) return;
 
             RunTime += Time.deltaTime;
+            if (station.Current.kind != RoomKind.Echo && Time.time > nextStudy)
+            {
+                nextStudy = Time.time + StudyInterval;
+                Study();
+                RegisterNew();
+            }
             Room room = station.Track(Player.Position);
             if (room != null) StartCoroutine(room.kind == RoomKind.Echo ? EchoFight(room) : Fight(room));
         }
 
         void LateUpdate()
         {
-            if (Player) cameraTarget.position = Player.Position + Vector3.ClampMagnitude(brain.AimOffset * 0.22f, 3f);
+            LensSettings lens = rig.Lens;
+            lens.FieldOfView = Mathf.Lerp(lens.FieldOfView, Cinematic ? normalFov * 0.68f : normalFov, 1 - Mathf.Exp(-4 * Time.deltaTime));
+            rig.Lens = lens;
+            if (Cinematic && Echo && Player) cameraTarget.position = Vector3.Lerp(Echo.Position, Player.Position, 0.2f);
+            else if (Echo && Player)
+            {
+                // Mantém os dois em quadro e longe da barra do Eco, no topo da tela.
+                Vector3 between = Vector3.ClampMagnitude((Echo.Position - Player.Position) * 0.4f, 5f);
+                cameraTarget.position = Player.Position + between + Vector3.forward * 2.2f;
+            }
+            else if (Player) cameraTarget.position = Player.Position + Vector3.ClampMagnitude(brain.AimOffset * 0.22f, 3f);
+        }
+
+        PlayerProfile Knowledge => PlayerProfile.Blend(Previous, PastWeight, Current);
+
+        void Study()
+        {
+            PlayerProfile knowledge = Knowledge;
+            Known.Clear();
+            foreach (Habit h in Habits.Strongest(knowledge, 3)) Known.Add(new HabitInfo(knowledge, h));
+        }
+
+        /// Avisa um hábito novo por vez, com respiro entre os avisos.
+        void RegisterNew()
+        {
+            if (Time.time < nextRegister) return;
+            foreach (HabitInfo h in Known)
+            {
+                if (!registered.Add(h.habit)) continue;
+                nextRegister = Time.time + RegisterGap;
+                Sfx.Play(Sound.Learned, 0.6f);
+                HabitRegistered?.Invoke(h);
+                return;
+            }
         }
 
         public void StartRun()
@@ -167,7 +227,8 @@ namespace Eco
         IEnumerator EchoFight(Room room)
         {
             station.SetGates(room, true);
-            Vector3 p = station.SpawnPoint(room, Player.Position);
+            // No eixo da porta, que nunca tem cobertura: a apresentação precisa de espaço em volta.
+            Vector3 p = room.center + Actor.Flat(room.center - Player.Position).normalized * 1.5f;
             fx.Disc(p, 1.6f, 1.5f, config.echoGlass);
             Sfx.Play(Sound.Echo, 0.9f);
             yield return new WaitForSeconds(1.5f);
@@ -177,7 +238,8 @@ namespace Eco
             EchoBrain = Echo.gameObject.AddComponent<EchoBrain>();
             brain.BeginEchoFight();
             EchoBrain.Initialize(Echo, Player, config);
-            EchoBrain.Remember(Previous ?? Current, brain.EchoFight);
+            EchoBrain.Remember(Knowledge, brain.EchoFight);
+            Echo.gameObject.AddComponent<EchoRings>().Initialize(EchoBrain, config);
             EchoArrived?.Invoke(EchoBrain);
             fx.Burst(p + Vector3.up, Palette.Echo, 50, 10);
             fx.Shake(0.5f);
@@ -186,6 +248,42 @@ namespace Eco
                 fx.HitStop(0.5f, 0.15f);
                 End(RunState.Won);
             };
+            yield return Introduce();
+            EchoBrain.BeginFight();
+        }
+
+        /// O Eco se apresenta repetindo os hábitos do jogador. Dá para pular.
+        IEnumerator Introduce()
+        {
+            SetCinematic(true);
+            float unlock = Time.time + 0.6f;
+            bool skipped = false;
+            yield return Hold(0.9f);
+            foreach (EchoBrain.Read read in EchoBrain.reads)
+            {
+                if (skipped) break;
+                HabitShown?.Invoke(read);
+                EchoBrain.Demonstrate(read);
+                yield return Hold(0.75f);
+            }
+            if (!skipped) HabitShown?.Invoke(null);
+            yield return Hold(1.8f);
+            SetCinematic(false);
+
+            IEnumerator Hold(float seconds)
+            {
+                for (float t = 0; t < seconds && !skipped; t += Time.deltaTime)
+                {
+                    skipped = Time.time > unlock && (confirm.WasPressedThisFrame() || brain.SkipPressed);
+                    yield return null;
+                }
+            }
+        }
+
+        void SetCinematic(bool value)
+        {
+            Cinematic = value;
+            CinematicChanged?.Invoke(value);
         }
 
         void End(RunState result)

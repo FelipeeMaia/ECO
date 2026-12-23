@@ -104,6 +104,30 @@ namespace Eco
 
         static Vector3 RightOf(Vector3 forward) => Vector3.Cross(Vector3.up, forward).normalized;
 
+        /// O que o Eco usa: a partida atual, mais uma lembrança enfraquecida da anterior.
+        public static PlayerProfile Blend(PlayerProfile past, float weight, PlayerProfile now)
+        {
+            var sum = new PlayerProfile();
+            sum.Add(now, 1);
+            if (past != null) sum.Add(past, weight);
+            return sum;
+        }
+
+        void Add(PlayerProfile other, float weight)
+        {
+            combatTime += other.combatTime * weight;
+            distanceTime += other.distanceTime * weight;
+            fireTime += other.fireTime * weight;
+            strafeSigned += other.strafeSigned * weight;
+            strafeTotal += other.strafeTotal * weight;
+            coverTime += other.coverTime * weight;
+            timedDodges += other.timedDodges * weight;
+            earlyDodges += other.earlyDodges * weight;
+            hurts += other.hurts * weight;
+            retreats += other.retreats * weight;
+            for (int i = 0; i < dodges.Length; i++) dodges[i] += other.dodges[i] * weight;
+        }
+
         public static PlayerProfile Load()
         {
             string json = PlayerPrefs.GetString(Key, "");

@@ -5,6 +5,30 @@ namespace Eco
 {
     public enum Habit { DodgeSide, EarlyDodge, RetreatWhenHurt, Cover, Circling, FarRange, CloseRange, TriggerHappy }
 
+    /// Um hábito pronto para mostrar: frase e direção do ícone.
+    public class HabitInfo
+    {
+        public Habit habit;
+        public string phrase;
+        /// Graus, para hábitos com lado (0 = para a frente, 90 = direita).
+        public float turn;
+        public bool mirrored;
+
+        public HabitInfo(PlayerProfile p, Habit h)
+        {
+            habit = h;
+            phrase = Habits.Phrase(p, h);
+            mirrored = h == Habit.Circling && p.StrafeBias < 0;
+            if (h != Habit.DodgeSide) return;
+            switch (p.FavoriteDodge)
+            {
+                case DodgeSide.Left: turn = 270; break;
+                case DodgeSide.Right: turn = 90; break;
+                case DodgeSide.Back: turn = 180; break;
+            }
+        }
+    }
+
     /// Transforma números do perfil em hábitos que o Eco explora e o jogador consegue reconhecer.
     public static class Habits
     {
