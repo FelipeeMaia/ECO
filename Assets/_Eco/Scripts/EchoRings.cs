@@ -13,7 +13,7 @@ namespace Eco
         {
             public EchoBrain.Read read;
             public Transform pivot;
-            public readonly List<Transform> parts = new List<Transform>();
+            public readonly List<PooledShape> parts = new List<PooledShape>();
             public Quaternion tilt;
             public float speed, glow, spin;
             public int shown;
@@ -29,6 +29,16 @@ namespace Eco
         {
             brain = echo;
             config = cfg;
+            // Os segmentos são emprestados do pool: devolve antes de o corpo ser destruído.
+            GetComponent<Actor>().Died += _ => ReturnAll();
+        }
+
+        void ReturnAll()
+        {
+            foreach (Ring ring in rings)
+                foreach (PooledShape part in ring.parts) part.Release();
+            rings.Clear();
+            enabled = false;
         }
 
         void Update()
@@ -58,9 +68,8 @@ namespace Eco
             {
                 float angle = i * 360f / Segments;
                 Vector3 position = Quaternion.Euler(0, angle, 0) * Vector3.forward * radius;
-                GameObject part = Shapes.Make(PrimitiveType.Cube, ring.pivot, position, new Vector3(length, 0.05f, 0.05f), config.echoGlass, new Vector3(0, angle, 0));
-                part.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                ring.parts.Add(part.transform);
+                ring.parts.Add(Fx.Instance.Pool.Get(PrimitiveType.Cube, position, new Vector3(length, 0.05f, 0.05f),
+                    config.echoGlass, Quaternion.Euler(0, angle, 0), ring.pivot, false));
             }
             ring.material = config.echoGlass;
             return ring;
@@ -75,12 +84,12 @@ namespace Eco
             ring.pivot.localScale = Vector3.one * (1 + ring.glow * 0.1f);
 
             Material material = active ? config.echo : ring.read.beaten > 0 ? config.accent : config.echoGlass;
-            foreach (Transform part in ring.parts)
+            foreach (PooledShape part in ring.parts)
             {
-                if (material != ring.material) part.GetComponent<Renderer>().sharedMaterial = material;
-                Vector3 size = part.localScale;
+                if (material != ring.material) part.Renderer.sharedMaterial = material;
+                Vector3 size = part.transform.localScale;
                 size.y = size.z = Mathf.Lerp(0.05f, 0.13f, ring.glow);
-                part.localScale = size;
+                part.transform.localScale = size;
             }
             ring.material = material;
 
@@ -106,16 +115,15 @@ namespace Eco
         void Shatter(Ring ring)
         {
             for (int i = ring.parts.Count - 1; i >= 0; i--) Release(ring, i, 8);
-            if (ring.pivot) Destroy(ring.pivot.gameObject);
+            ring.pivot.gameObject.SetActive(false);
         }
 
         void Release(Ring ring, int index, float speed)
         {
-            Transform part = ring.parts[index];
+            PooledShape part = ring.parts[index];
             ring.parts.RemoveAt(index);
-            Vector3 away = (part.position - transform.position).normalized;
-            part.GetComponent<Renderer>().sharedMaterial = config.accent;
-            part.SetParent(Fx.Instance.transform, true);
+            Vector3 away = (part.transform.position - transform.position).normalized;
+            part.Renderer.sharedMaterial = config.accent;
             Fx.Instance.Scatter(part, (away + Random.insideUnitSphere * 0.5f) * speed);
         }
     }

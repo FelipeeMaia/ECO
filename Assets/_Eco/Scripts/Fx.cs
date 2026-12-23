@@ -8,6 +8,7 @@ namespace Eco
     public class Fx : MonoBehaviour
     {
         public static Fx Instance { get; private set; }
+        public ShapePool Pool { get; private set; }
 
         [SerializeField] CinemachineImpulseSource impulse;
         EcoConfig config;
@@ -19,6 +20,10 @@ namespace Eco
         public void Initialize(EcoConfig cfg)
         {
             config = cfg;
+            Pool = new ShapePool(transform);
+            Pool.Prewarm(PrimitiveType.Cube, 72);
+            Pool.Prewarm(PrimitiveType.Cylinder, 12);
+            Pool.Prewarm(PrimitiveType.Sphere, 1);
             var go = new GameObject("Particles");
             go.transform.SetParent(transform, false);
             particles = go.AddComponent<ParticleSystem>();
@@ -55,10 +60,15 @@ namespace Eco
         }
 
         /// Solta um pedaço existente, que voa, encolhe e some.
-        public void Scatter(Transform part, Vector3 velocity) => StartCoroutine(Fly(part, velocity));
-
-        static IEnumerator Fly(Transform part, Vector3 velocity)
+        public void Scatter(PooledShape shape, Vector3 velocity)
         {
+            Pool.Detach(shape);
+            StartCoroutine(Fly(shape, velocity));
+        }
+
+        static IEnumerator Fly(PooledShape shape, Vector3 velocity)
+        {
+            Transform part = shape.transform;
             Vector3 size = part.localScale;
             const float life = 0.7f;
             for (float t = 0; t < life; t += Time.deltaTime)
@@ -69,7 +79,7 @@ namespace Eco
                 part.localScale = size * (1 - t / life);
                 yield return null;
             }
-            Destroy(part.gameObject);
+            shape.Release();
         }
 
         /// Peças que voam, quicam, viram luz e são sugadas pela porta de saída da sala.
@@ -81,7 +91,8 @@ namespace Eco
         IEnumerator Tumble(Vector3 position, Material material, float size, Room room)
         {
             Vector3 shape = new Vector3(Random.Range(0.25f, 0.7f), Random.Range(0.2f, 0.4f), Random.Range(0.25f, 0.6f)) * size;
-            Transform piece = Shapes.Make(PrimitiveType.Cube, transform, position, shape, material, Random.insideUnitSphere * 180).transform;
+            PooledShape cube = Pool.Get(PrimitiveType.Cube, position, shape, material, Random.rotation);
+            Transform piece = cube.transform;
             Vector3 velocity = Random.onUnitSphere * Random.Range(2.5f, 5.5f);
             velocity.y = Random.Range(3f, 7f);
             Vector3 spin = Random.insideUnitSphere * 700;
@@ -102,13 +113,14 @@ namespace Eco
                 piece.Rotate(spin * dt, Space.World);
                 yield return null;
             }
-            yield return Absorb(piece, shape, room.exit);
-            Destroy(piece.gameObject);
+            yield return Absorb(cube, shape, room.exit);
+            cube.Release();
         }
 
-        IEnumerator Absorb(Transform piece, Vector3 shape, Vector3 destination)
+        IEnumerator Absorb(PooledShape cube, Vector3 shape, Vector3 destination)
         {
-            piece.GetComponent<Renderer>().sharedMaterial = config.echo;
+            Transform piece = cube.transform;
+            cube.Renderer.sharedMaterial = config.echo;
             Vector3 from = piece.position;
             Vector3 to = destination + Vector3.up * 0.8f;
             Vector3 bend = Vector3.Lerp(from, to, 0.35f) + Random.insideUnitSphere * 2.5f;
@@ -155,25 +167,21 @@ namespace Eco
         {
             position.y = 0.04f;
             float d = radius * 2;
-            GameObject edge = Shapes.Make(PrimitiveType.Cylinder, transform, position, new Vector3(d, 0.01f, d), material);
-            GameObject fill = Shapes.Make(PrimitiveType.Cylinder, transform, position + Vector3.up * 0.03f, Vector3.zero, material);
+            PooledShape edge = Pool.Get(PrimitiveType.Cylinder, position, new Vector3(d, 0.01f, d), material);
+            PooledShape fill = Pool.Get(PrimitiveType.Cylinder, position + Vector3.up * 0.03f, Vector3.zero, material);
             for (float t = 0; t < duration; t += Time.deltaTime)
             {
                 float k = t / duration * d;
                 fill.transform.localScale = new Vector3(k, 0.01f, k);
                 yield return null;
             }
-            Destroy(edge);
-            Destroy(fill);
+            edge.Release();
+            fill.Release();
         }
 
-        /// Linha de mira presa a quem atira. Destruir quando a rajada sair.
-        public Transform Line(Material material)
-        {
-            GameObject go = Shapes.Make(PrimitiveType.Cube, transform, Vector3.zero, Vector3.zero, material);
-            go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            return go.transform;
-        }
+        /// Linha de mira presa a quem atira. Devolver quando a rajada sair.
+        public PooledShape Line(Material material) =>
+            Pool.Get(PrimitiveType.Cube, Vector3.zero, Vector3.zero, material, shadows: false);
 
         public static void PlaceLine(Transform line, Vector3 from, Vector3 direction, float width)
         {

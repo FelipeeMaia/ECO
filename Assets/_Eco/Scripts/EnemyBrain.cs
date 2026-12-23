@@ -24,7 +24,7 @@ namespace Eco
         protected bool attacking;
         protected float nextAttack;
         protected float orbit;
-        Transform line;
+        PooledShape line;
 
         /// Quantos avisos de ataque estão na tela agora.
         public static int Telegraphing { get; private set; }
@@ -108,13 +108,13 @@ namespace Eco
                 line = Fx.Instance.Line(TelegraphMaterial);
                 Telegraphing++;
             }
-            Fx.PlaceLine(line, actor.Position, direction, width);
+            Fx.PlaceLine(line.transform, actor.Position, direction, width);
         }
 
         protected void HideLine()
         {
             if (ReferenceEquals(line, null)) return;
-            if (line) Destroy(line.gameObject);
+            if (line) line.Release();
             line = null;
             Telegraphing--;
         }

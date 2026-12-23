@@ -31,7 +31,7 @@ namespace Eco
         PlayerProfile memory;
         PlayerProfile thisFight;
         DodgePredictor predictor;
-        GameObject shield;
+        PooledShape shield;
         float reactAt = -1;
         Vector3 threat;
         bool useHabit = true, relearned, staggered, rushing, fighting, caught;
@@ -55,6 +55,8 @@ namespace Eco
             base.Initialize(self, player, cfg);
             target.Dashed += OnTargetDashed;
             target.Damaged += OnTargetHurt;
+            // O escudo é emprestado do pool: devolve antes de o corpo ser destruído.
+            actor.Died += _ => LowerShield();
         }
 
         protected override void OnDestroy()
@@ -390,16 +392,17 @@ namespace Eco
             LowerShield();
         }
 
-        GameObject MakeShield()
+        PooledShape MakeShield()
         {
-            if (shield) Destroy(shield);
-            return Shapes.Make(PrimitiveType.Sphere, transform, Vector3.up, Vector3.one * 2.6f, config.echoGlass);
+            LowerShield();
+            return Fx.Instance.Pool.Get(PrimitiveType.Sphere, Vector3.up, Vector3.one * 2.6f, config.echoGlass, parent: transform);
         }
 
         void LowerShield()
         {
             actor.Reflecting = false;
-            if (shield) Destroy(shield);
+            if (shield) shield.Release();
+            shield = null;
         }
 
         IEnumerator Blast(Vector3 point, float radius, float delay)

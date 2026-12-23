@@ -24,7 +24,14 @@ namespace Eco
         readonly List<Bullet> live = new List<Bullet>();
         readonly Stack<Bullet> pool = new Stack<Bullet>();
 
-        void Awake() => Instance = this;
+        Transform home;
+
+        void Awake()
+        {
+            Instance = this;
+            home = new GameObject("Pool de tiros").transform;
+            home.SetParent(transform, false);
+        }
 
         public void Spawn(Actor owner, Vector3 position, Vector3 direction)
         {
@@ -53,7 +60,7 @@ namespace Eco
 
         Bullet Create()
         {
-            GameObject go = Shapes.Make(PrimitiveType.Cube, transform, Vector3.zero, Vector3.one, null);
+            GameObject go = Shapes.Make(PrimitiveType.Cube, home, Vector3.zero, Vector3.one, null);
             Renderer r = go.GetComponent<Renderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return new Bullet { view = go.transform, renderer = r };
