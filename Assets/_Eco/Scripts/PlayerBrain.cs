@@ -66,7 +66,8 @@ namespace Eco
             actor.Do(new MoveCommand(direction));
             actor.Do(new AimCommand(ReadAim()));
             if (dash.WasPressedThisFrame()) actor.Do(new DashCommand(direction));
-            if (fire.IsPressed()) actor.Do(new FireCommand());
+            bool firing = fire.IsPressed() && !SoundButton.Hovered;
+            if (firing) actor.Do(new FireCommand());
 
             if (actor.LastFireTime > lastShot)
             {
@@ -79,8 +80,8 @@ namespace Eco
             {
                 Vector3 eye = actor.Position + Vector3.up;
                 bool covered = Physics.Raycast(eye, toThreat.normalized, toThreat.magnitude, Actor.WallMask);
-                Profile.Sample(toThreat, actor.Velocity, fire.IsPressed(), covered, Time.deltaTime);
-                EchoFight?.Sample(toThreat, actor.Velocity, fire.IsPressed(), covered, Time.deltaTime);
+                Profile.Sample(toThreat, actor.Velocity, firing, covered, Time.deltaTime);
+                EchoFight?.Sample(toThreat, actor.Velocity, firing, covered, Time.deltaTime);
             }
             WatchHurtResponse();
         }

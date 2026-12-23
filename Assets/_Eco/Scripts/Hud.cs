@@ -12,6 +12,7 @@ namespace Eco
         VisualElement pips, bossBar, bossFill, badgeRow, overlay, hurt;
         VisualElement known, knownRows, toast, barTop, barBottom, introRows;
         Label toastPhrase, introLead, introClose;
+        SoundButton sound;
         readonly List<HabitBadge> badges = new List<HabitBadge>();
         string knownShown;
         int readsShown = -1;
@@ -50,7 +51,7 @@ namespace Eco
             objective.style.unityTextAlign = TextAnchor.UpperCenter;
             seed = Text(root, 15, FontStyle.Normal);
             seed.style.position = Position.Absolute;
-            seed.style.right = 32;
+            seed.style.right = 84;
             seed.style.top = 28;
             seed.style.opacity = 0.6f;
 
@@ -111,6 +112,11 @@ namespace Eco
             report.style.marginBottom = 34;
             prompt = Text(overlay, 24, FontStyle.Bold);
             prompt.style.color = Palette.Accent;
+
+            sound = new SoundButton(36);
+            sound.style.right = 32;
+            sound.style.top = 18;
+            root.Add(sound);
         }
 
         void Refresh(RunState state)
@@ -122,7 +128,7 @@ namespace Eco
                 case RunState.Ready:
                     title.text = "ECO";
                     subtitle.text = "A estação lembra de como você luta.";
-                    report.text = "WASD move   |   Mouse mira e atira   |   Espaço esquiva\nP pausa   |   Tab mostra o que a estação aprendeu";
+                    report.text = "WASD move   |   Mouse mira e atira   |   Espaço esquiva\nP pausa   |   M liga ou desliga o som   |   Tab mostra o que a estação aprendeu";
                     prompt.text = "ENTER para começar";
                     break;
                 case RunState.Won:
@@ -147,6 +153,7 @@ namespace Eco
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            sound.Tick();
             hurtAlpha = Mathf.MoveTowards(hurtAlpha, 0, dt * 1.4f);
             hurt.style.opacity = hurtAlpha;
 

@@ -19,6 +19,7 @@ Requires **Unity 6000.6.9f1** (URP) and Git LFS. Open `Assets/_Eco/Eco.unity` an
 | Dodge | Space or right button | LT or A |
 | Start or restart | Enter or R | Start |
 | Pause | P or Esc | Select |
+| Mute | M, or the speaker button | |
 | Show what the station has learned | Tab | |
 
 ## How the Echo works
