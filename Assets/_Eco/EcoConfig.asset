@@ -70,12 +70,6 @@ MonoBehaviour:
     - {fileID: 8300000, guid: d9c336469fa107f4dae090b0dd329f1b, type: 3}
     - {fileID: 8300000, guid: 0cf3d9207a8c71349a433c6b2f9a447f, type: 3}
     - {fileID: 8300000, guid: fd4d1e4ec1a093944a2855efc9a1afb6, type: 3}
-  - sound: 3
-    gain: 1
-    clips:
-    - {fileID: 8300000, guid: 0f4aff94a00a8ec429abbdffcfcebb68, type: 3}
-    - {fileID: 8300000, guid: 5f413a8ed949d8747811e1a679a4dd39, type: 3}
-    - {fileID: 8300000, guid: dca81d2acbde4fe4084e905372434db1, type: 3}
   - sound: 4
     gain: 1
     clips:
