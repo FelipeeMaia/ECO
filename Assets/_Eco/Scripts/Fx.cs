@@ -75,14 +75,15 @@ namespace Eco
         }
 
         /// Disco no chão que enche até o momento do golpe.
-        public void Disc(Vector3 position, float radius, float duration) => StartCoroutine(FillDisc(position, radius, duration));
+        public void Disc(Vector3 position, float radius, float duration, Material material = null) =>
+            StartCoroutine(FillDisc(position, radius, duration, material ? material : config.telegraph));
 
-        IEnumerator FillDisc(Vector3 position, float radius, float duration)
+        IEnumerator FillDisc(Vector3 position, float radius, float duration, Material material)
         {
             position.y = 0.04f;
             float d = radius * 2;
-            GameObject edge = Shapes.Make(PrimitiveType.Cylinder, transform, position, new Vector3(d, 0.01f, d), config.telegraph);
-            GameObject fill = Shapes.Make(PrimitiveType.Cylinder, transform, position + Vector3.up * 0.03f, Vector3.zero, config.telegraph);
+            GameObject edge = Shapes.Make(PrimitiveType.Cylinder, transform, position, new Vector3(d, 0.01f, d), material);
+            GameObject fill = Shapes.Make(PrimitiveType.Cylinder, transform, position + Vector3.up * 0.03f, Vector3.zero, material);
             for (float t = 0; t < duration; t += Time.deltaTime)
             {
                 float k = t / duration * d;

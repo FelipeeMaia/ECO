@@ -38,6 +38,13 @@ namespace Eco
         [Tooltip("Tempo de aviso antes de cada rajada")]
         public float echoTelegraph = 0.4f;
 
+        [Tooltip("Quantas vezes resistir a um ataque até quebrar o hábito")]
+        public int beatsToBreakHabit = 2;
+        public float staggerTime = 1.8f;
+        public float staggerDamage = 2f;
+        [Tooltip("Duração do escudo que devolve tiros")]
+        public float mirrorTime = 1.5f;
+
         [Header("Estação")]
         [Range(1, 6)] public int combatRooms = 3;
         public int baseEnemies = 3;
@@ -51,6 +58,7 @@ namespace Eco
 
         [Header("Materiais")]
         public Material floor;
+        public Material floorAlt;
         public Material wall;
         public Material prop;
         public Material dark;
@@ -63,6 +71,7 @@ namespace Eco
         public Material echoBody;
         public Material flash;
         public Material telegraph;
+        public Material echoGlass;
         public Material particle;
 
         public float DashDistance => dashSpeed * dashTime;

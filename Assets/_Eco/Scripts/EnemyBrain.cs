@@ -10,7 +10,7 @@ namespace Eco
         static readonly HashSet<EnemyBrain> active = new HashSet<EnemyBrain>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Reset() => active.Clear();
+        public static void Reset() { active.Clear(); EnemyBrain.ResetTelegraphs(); }
 
         public static bool TryAcquire(EnemyBrain brain, int limit) => active.Count < limit && active.Add(brain);
         public static void Release(EnemyBrain brain) => active.Remove(brain);
@@ -25,6 +25,10 @@ namespace Eco
         protected float nextAttack;
         protected float orbit;
         Transform line;
+
+        /// Quantos avisos de ataque estão na tela agora.
+        public static int Telegraphing { get; private set; }
+        protected virtual Material TelegraphMaterial => config.telegraph;
 
         static readonly Vector3[] directions = BuildDirections();
 
@@ -47,7 +51,12 @@ namespace Eco
 
         void Update()
         {
-            if (!target || target.Dead || GameLoop.Instance.State != RunState.Running) return;
+            if (!target || target.Dead || GameLoop.Instance.State != RunState.Running)
+            {
+                StopAllCoroutines();
+                HideLine();
+                return;
+            }
             Think();
         }
 
@@ -94,15 +103,23 @@ namespace Eco
 
         protected void ShowLine(Vector3 direction, float width = 0.06f)
         {
-            if (!line) line = Fx.Instance.Line(config.telegraph);
+            if (!line)
+            {
+                line = Fx.Instance.Line(TelegraphMaterial);
+                Telegraphing++;
+            }
             Fx.PlaceLine(line, actor.Position, direction, width);
         }
 
         protected void HideLine()
         {
+            if (ReferenceEquals(line, null)) return;
             if (line) Destroy(line.gameObject);
             line = null;
+            Telegraphing--;
         }
+
+        internal static void ResetTelegraphs() => Telegraphing = 0;
 
         static Vector3[] BuildDirections()
         {

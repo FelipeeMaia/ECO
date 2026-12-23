@@ -33,6 +33,10 @@ namespace Eco
         public bool Dead { get; private set; }
         public float LastFireTime { get; private set; } = -99;
         public Vector3 Position => transform.position;
+        /// Devolve tiros em vez de levar dano.
+        public bool Reflecting { get; set; }
+        public int Reflected { get; set; }
+        public float DamageMultiplier { get; set; } = 1;
 
         public event Action<Vector3> Dashed;
         public event Action<Actor> Damaged;
@@ -94,7 +98,13 @@ namespace Eco
 
         internal void TryDash(Vector3 direction)
         {
-            if (!DashReady || Dashing) return;
+            if (DashReady && !Dashing) StartDash(direction);
+        }
+
+        /// Dash sem recarga, para ataques encadeados do Eco.
+        public void StartDash(Vector3 direction)
+        {
+            if (Dead) return;
             direction = Flat(direction);
             if (direction.sqrMagnitude < 0.01f) direction = Facing;
             dashDirection = direction.normalized;
@@ -111,7 +121,7 @@ namespace Eco
         public bool Hurt(float amount, Vector3 push)
         {
             if (Dead || Dashing || Time.time < invulnerableUntil) return false;
-            Health -= amount;
+            Health -= amount * DamageMultiplier;
             invulnerableUntil = Time.time + hitInvulnerability;
             knockback += Flat(push);
             flashUntil = Time.time + 0.07f;

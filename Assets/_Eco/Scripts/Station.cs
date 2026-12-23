@@ -19,7 +19,7 @@ namespace Eco
     /// Gera a estação a partir de uma semente: um caminho de salas com cobertura simétrica.
     public class Station : MonoBehaviour
     {
-        const float HalfX = 13, HalfZ = 9, Corridor = 5, DoorHalf = 2, WallHeight = 1.8f, Thickness = 1;
+        const float HalfX = 13, HalfZ = 9, Corridor = 5, DoorHalf = 2, GateOpen = -0.95f, GateClosed = 0.35f, WallHeight = 1.15f, Thickness = 1;
         static readonly Vector2Int[] steps = { Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down };
 
         public readonly List<Room> rooms = new List<Room>();
@@ -79,6 +79,12 @@ namespace Eco
             root.position = room.center;
             Floor(root, Vector3.zero, new Vector3(HalfX * 2 + Thickness * 2, 0.2f, HalfZ * 2 + Thickness * 2));
 
+            for (int x = 0; x < 6; x++)
+                for (int z = x % 2; z < 4; z += 2)
+                    Shapes.Make(PrimitiveType.Cube, root,
+                        new Vector3((x + 0.5f) * HalfX / 3 - HalfX, -0.09f, (z + 0.5f) * HalfZ / 2 - HalfZ),
+                        new Vector3(HalfX / 3 - 0.08f, 0.2f, HalfZ / 2 - 0.08f), config.floorAlt);
+
             foreach (Vector2Int side in steps)
             {
                 bool door = side == a || side == b;
@@ -108,12 +114,12 @@ namespace Eco
             {
                 float x = blocks == 1 ? Range(5f, 8.5f) : i == 0 ? Range(4.5f, 5.5f) : Range(9f, 10f);
                 float z = Range(4f, 5.5f);
-                float sizeX = Range(1.2f, 2.4f), sizeZ = Range(1.2f, 2.2f), height = Range(1.4f, 2f);
+                float sizeX = Range(1.2f, 2.4f), sizeZ = Range(1.2f, 2.2f), height = Range(1.1f, 1.25f);
                 for (int q = 0; q < 4; q++)
                 {
                     if (!mirror && i == 1 && q % 2 == 1) continue;
                     var position = new Vector3(q < 2 ? x : -x, height * 0.5f, q % 2 == 0 ? z : -z);
-                    Shapes.Make(PrimitiveType.Cube, root, position, new Vector3(sizeX, height, sizeZ), config.prop, default, true);
+                    Block(root, position, new Vector3(sizeX, height, sizeZ), config.prop);
                     Shapes.Make(PrimitiveType.Cube, root, position + Vector3.up * (height * 0.5f), new Vector3(sizeX * 0.8f, 0.08f, sizeZ * 0.8f), config.dark);
                 }
             }
@@ -141,16 +147,26 @@ namespace Eco
         void Wall(Transform root, Vector3 position, Vector3 along, float length)
         {
             Vector3 size = Mathf.Abs(along.x) > 0.5f ? new Vector3(length, WallHeight, Thickness) : new Vector3(Thickness, WallHeight, length);
-            Shapes.Make(PrimitiveType.Cube, root, position + Vector3.up * (WallHeight * 0.5f), size, config.wall, default, true);
+            Block(root, position + Vector3.up * (WallHeight * 0.5f), size, config.wall);
             Vector3 trim = size + new Vector3(0.12f, 0, 0.12f);
             trim.y = 0.22f;
             Shapes.Make(PrimitiveType.Cube, root, position + Vector3.up * 0.11f, trim, config.dark);
         }
 
+        /// Baixo para não esconder ninguém, mas com colisor alto para barrar tiros e visão.
+        static void Block(Transform root, Vector3 position, Vector3 size, Material material)
+        {
+            GameObject go = Shapes.Make(PrimitiveType.Cube, root, position, size, material, default, true);
+            var box = go.GetComponent<BoxCollider>();
+            float height = 2.4f / size.y;
+            box.size = new Vector3(1, height, 1);
+            box.center = new Vector3(0, (height - 1) * 0.5f, 0);
+        }
+
         Transform Gate(Transform root, Vector3 position, Vector3 along)
         {
             Vector3 size = Mathf.Abs(along.x) > 0.5f ? new Vector3(DoorHalf * 2, 1.6f, 0.4f) : new Vector3(0.4f, 1.6f, DoorHalf * 2);
-            GameObject gate = Shapes.Make(PrimitiveType.Cube, root, position + Vector3.up * -0.95f, size, config.gate, default, true);
+            GameObject gate = Shapes.Make(PrimitiveType.Cube, root, position + Vector3.up * GateOpen, size, config.gate, default, true);
             gate.GetComponent<Collider>().enabled = false;
             return gate.transform;
         }
@@ -180,7 +196,7 @@ namespace Eco
             foreach (Transform gate in room.gates)
             {
                 gate.GetComponent<Collider>().enabled = closed;
-                StartCoroutine(MoveGate(gate, closed ? 0.8f : -0.95f));
+                StartCoroutine(MoveGate(gate, closed ? GateClosed : GateOpen));
             }
         }
 

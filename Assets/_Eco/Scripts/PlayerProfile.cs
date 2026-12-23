@@ -17,6 +17,11 @@ namespace Eco
         public float fireTime;
         public float strafeSigned;
         public float strafeTotal;
+        public float coverTime;
+        public float timedDodges;
+        public float earlyDodges;
+        public float hurts;
+        public float retreats;
         public float[] dodges = new float[4];
 
         public float DodgeCount => dodges[0] + dodges[1] + dodges[2] + dodges[3];
@@ -39,17 +44,31 @@ namespace Eco
         /// Quão previsível é a esquiva (0 a 1). A suavização evita certeza com poucas amostras.
         public float Predictability => (dodges[(int)FavoriteDodge] + 0.5f) / (DodgeCount + 2f);
 
-        public void Sample(Vector3 toThreat, Vector3 velocity, bool firing, float dt)
+        public void Sample(Vector3 toThreat, Vector3 velocity, bool firing, bool covered, float dt)
         {
             combatTime += dt;
             distanceTime += toThreat.magnitude * dt;
             if (firing) fireTime += dt;
+            if (covered) coverTime += dt;
             float side = Vector3.Dot(velocity, RightOf(toThreat));
             strafeSigned += side * dt;
             strafeTotal += Mathf.Abs(side) * dt;
         }
 
         public void AddDodge(Vector3 toThreat, Vector3 direction) => dodges[(int)Classify(toThreat, direction)]++;
+
+        /// Esquivar durante o aviso é cedo; esquivar com o tiro já no ar é a tempo.
+        public void AddDodgeTiming(bool early)
+        {
+            timedDodges++;
+            if (early) earlyDodges++;
+        }
+
+        public void AddHurtResponse(bool retreated)
+        {
+            hurts++;
+            if (retreated) retreats++;
+        }
 
         public static DodgeSide Classify(Vector3 toThreat, Vector3 direction)
         {
@@ -102,24 +121,14 @@ namespace Eco
 
         public string Describe()
         {
-            string dodge = DodgeCount < 1
-                ? "quase não esquiva"
-                : $"esquiva {Name(FavoriteDodge)} ({dodges[(int)FavoriteDodge] / DodgeCount:P0})";
-            string strafe = Mathf.Abs(StrafeBias) < 0.2f
-                ? "circula para os dois lados"
-                : $"circula para a {(StrafeBias < 0 ? "esquerda" : "direita")}";
-            return $"{dodge}\n{strafe}\nluta a {PreferredDistance:0.0} m\natira {FireUptime:P0} do tempo";
+            var lines = new System.Text.StringBuilder();
+            foreach (Habit h in Habits.Strongest(this, 3)) lines.Append(Habits.Phrase(this, h)).Append('\n');
+            return lines.Length > 0 ? lines.ToString().TrimEnd() : "é difícil de ler";
         }
 
-        static string Name(DodgeSide side)
-        {
-            switch (side)
-            {
-                case DodgeSide.Left: return "para a esquerda";
-                case DodgeSide.Right: return "para a direita";
-                case DodgeSide.Back: return "para trás";
-                default: return "para a frente";
-            }
-        }
+        public string Numbers() =>
+            $"distância {PreferredDistance:0.0} m   gatilho {FireUptime:P0}\n" +
+            $"esquivas {DodgeCount:0} (cedo {earlyDodges:0} de {timedDodges:0})\n" +
+            $"recuos {retreats:0} de {hurts:0}   escondido {(combatTime > 0 ? coverTime / combatTime : 0):P0}";
     }
 }

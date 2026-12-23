@@ -19,6 +19,8 @@ namespace Eco
         }
 
         const float Radius = 0.14f;
+        static readonly Vector3 PlayerSize = new Vector3(0.14f, 0.14f, 0.8f);
+        static readonly Vector3 HostileSize = new Vector3(0.36f, 0.36f, 0.6f);
         readonly List<Bullet> live = new List<Bullet>();
         readonly Stack<Bullet> pool = new Stack<Bullet>();
 
@@ -34,7 +36,7 @@ namespace Eco
             b.life = 2.5f;
             b.renderer.sharedMaterial = owner.bulletMaterial;
             b.view.SetPositionAndRotation(position, Quaternion.LookRotation(velocity));
-            b.view.localScale = owner.team == Team.Player ? new Vector3(0.14f, 0.14f, 0.8f) : new Vector3(0.32f, 0.32f, 0.55f);
+            b.view.localScale = owner.team == Team.Player ? PlayerSize : HostileSize;
             b.view.gameObject.SetActive(true);
             live.Add(b);
         }
@@ -54,7 +56,7 @@ namespace Eco
             {
                 Bullet b = live[i];
                 b.life -= dt;
-                if (b.life <= 0 || Step(b, b.velocity * dt))
+                if (b.life <= 0 || Step(b, b.velocity * dt) || b.life <= 0)
                 {
                     b.view.gameObject.SetActive(false);
                     live.RemoveAt(i);
@@ -79,6 +81,11 @@ namespace Eco
                 Vector3 to = Actor.Flat(a.Position - b.position);
                 float along = Mathf.Clamp(Vector3.Dot(to, direction), 0, length);
                 if ((to - direction * along).magnitude > a.radius + Radius) continue;
+                if (a.Reflecting)
+                {
+                    Reflect(b, a, direction);
+                    return false;
+                }
                 if (!a.Hurt(1, direction * 5)) continue;
                 Fx.Instance.Burst(b.position + direction * along, b.color, 6, 5f);
                 Sfx.Play(Sound.Hit, 0.35f);
@@ -89,6 +96,21 @@ namespace Eco
             b.view.position = b.position;
             if (wall) Fx.Instance.Burst(b.position, b.color, 4, 3f);
             return wall;
+        }
+
+        void Reflect(Bullet b, Actor by, Vector3 direction)
+        {
+            by.Reflected++;
+            Vector3 back = Quaternion.Euler(0, Random.Range(-7f, 7f), 0) * -direction;
+            b.team = by.team;
+            b.color = by.color;
+            b.velocity = back * by.bulletSpeed;
+            b.life = 2.5f;
+            b.renderer.sharedMaterial = by.bulletMaterial;
+            b.view.rotation = Quaternion.LookRotation(back);
+            b.view.localScale = HostileSize;
+            Fx.Instance.Burst(b.position, by.color, 4, 4f);
+            Sfx.Play(Sound.Hit, 0.25f);
         }
 
         /// Há um tiro inimigo prestes a acertar este ator?
@@ -109,12 +131,12 @@ namespace Eco
 
         public void Clear()
         {
+            // Só vence o prazo: Clear pode ser chamado por um tiro no meio do próprio Update.
             foreach (Bullet b in live)
             {
+                b.life = 0;
                 b.view.gameObject.SetActive(false);
-                pool.Push(b);
             }
-            live.Clear();
         }
     }
 }

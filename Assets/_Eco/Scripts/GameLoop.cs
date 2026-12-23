@@ -30,6 +30,7 @@ namespace Eco
         public int EnemiesLeft { get; private set; }
         public float RunTime { get; private set; }
         public event Action<RunState> StateChanged;
+        public event Action<EchoBrain> EchoArrived;
 
         PlayerBrain brain;
         InputAction confirm, pause;
@@ -167,15 +168,17 @@ namespace Eco
         {
             station.SetGates(room, true);
             Vector3 p = station.SpawnPoint(room, Player.Position);
-            fx.Disc(p, 1.6f, 1.5f);
+            fx.Disc(p, 1.6f, 1.5f, config.echoGlass);
             Sfx.Play(Sound.Echo, 0.9f);
             yield return new WaitForSeconds(1.5f);
             if (State != RunState.Running) yield break;
 
             Echo = Shapes.Echo(p, transform, config);
             EchoBrain = Echo.gameObject.AddComponent<EchoBrain>();
+            brain.BeginEchoFight();
             EchoBrain.Initialize(Echo, Player, config);
-            EchoBrain.Remember(Previous ?? Current);
+            EchoBrain.Remember(Previous ?? Current, brain.EchoFight);
+            EchoArrived?.Invoke(EchoBrain);
             fx.Burst(p + Vector3.up, Palette.Echo, 50, 10);
             fx.Shake(0.5f);
             Echo.Died += _ =>

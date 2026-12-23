@@ -7,6 +7,8 @@ namespace Eco
     public class PlayerBrain : MonoBehaviour
     {
         public PlayerProfile Profile { get; } = new PlayerProfile();
+        /// Só a luta contra o Eco; é daqui que ele reaprende.
+        public PlayerProfile EchoFight { get; private set; }
         public Vector3 AimOffset { get; private set; }
 
         Actor actor;
@@ -14,6 +16,8 @@ namespace Eco
         Camera view;
         InputAction move, aim, fire, dash;
         float lastShot;
+        float hurtWatch;
+        Vector3 hurtFrom, hurtAt;
 
         public void Initialize(Actor a, EcoConfig cfg)
         {
@@ -39,6 +43,8 @@ namespace Eco
             fire.Enable();
             dash.Enable();
         }
+
+        public void BeginEchoFight() => EchoFight = new PlayerProfile();
 
         void OnDestroy()
         {
@@ -67,7 +73,25 @@ namespace Eco
             }
 
             if (NearestThreat(out Vector3 toThreat))
-                Profile.Sample(toThreat, actor.Velocity, fire.IsPressed(), Time.deltaTime);
+            {
+                Vector3 eye = actor.Position + Vector3.up;
+                bool covered = Physics.Raycast(eye, toThreat.normalized, toThreat.magnitude, Actor.WallMask);
+                Profile.Sample(toThreat, actor.Velocity, fire.IsPressed(), covered, Time.deltaTime);
+                EchoFight?.Sample(toThreat, actor.Velocity, fire.IsPressed(), covered, Time.deltaTime);
+            }
+            WatchHurtResponse();
+        }
+
+        /// Para onde o jogador vai logo depois de apanhar?
+        void WatchHurtResponse()
+        {
+            if (hurtWatch <= 0) return;
+            hurtWatch -= Time.deltaTime;
+            if (hurtWatch > 0) return;
+            Vector3 moved = Actor.Flat(actor.Position - hurtAt);
+            bool retreated = Vector3.Dot(moved, -hurtFrom) > 1.5f;
+            Profile.AddHurtResponse(retreated);
+            EchoFight?.AddHurtResponse(retreated);
         }
 
         Vector3 ReadAim()
@@ -89,7 +113,13 @@ namespace Eco
 
         void OnDashed(Vector3 direction)
         {
-            if (NearestThreat(out Vector3 toThreat)) Profile.AddDodge(toThreat, direction);
+            if (!NearestThreat(out Vector3 toThreat)) return;
+            Profile.AddDodge(toThreat, direction);
+            EchoFight?.AddDodge(toThreat, direction);
+            bool inTime = Bullets.Instance.Incoming(actor, 0.7f, out _);
+            if (!inTime && EnemyBrain.Telegraphing == 0) return;
+            Profile.AddDodgeTiming(!inTime);
+            EchoFight?.AddDodgeTiming(!inTime);
         }
 
         void OnDamaged(Actor a)
@@ -97,6 +127,10 @@ namespace Eco
             Sfx.Play(Sound.Hurt, 0.9f);
             Fx.Instance.Shake(config.shakeOnHurt);
             Fx.Instance.HitStop(config.hitStop * 1.6f);
+            if (hurtWatch > 0 || !NearestThreat(out Vector3 toThreat)) return;
+            hurtWatch = 0.8f;
+            hurtFrom = toThreat.normalized;
+            hurtAt = actor.Position;
         }
 
         bool NearestThreat(out Vector3 toThreat)

@@ -9,15 +9,16 @@ namespace Eco
     {
         GameLoop game;
         VisualElement pips, bossBar, bossFill, overlay, hurt;
-        Label objective, seed, bossHint, title, subtitle, report, prompt, debug;
-        float shownHealth = -1, bossShown = 1, hurtAlpha;
+        Label objective, seed, habits, announce, title, subtitle, report, prompt, debug;
+        float shownHealth = -1, bossShown = 1, hurtAlpha, announceUntil;
 
         void Start()
         {
             game = GameLoop.Instance;
             Build(GetComponent<UIDocument>().rootVisualElement);
             game.StateChanged += Refresh;
-            game.Player.Damaged += _ => hurtAlpha = 0.4f;
+            game.Player.Damaged += _ => hurtAlpha = 0.9f;
+            game.EchoArrived += echo => echo.Announced += Announce;
             Refresh(game.State);
         }
 
@@ -27,7 +28,8 @@ namespace Eco
             root.pickingMode = PickingMode.Ignore;
 
             hurt = Fill(root);
-            hurt.style.backgroundColor = Palette.Hostile;
+            hurt.style.borderTopWidth = hurt.style.borderBottomWidth = hurt.style.borderLeftWidth = hurt.style.borderRightWidth = 22;
+            hurt.style.borderTopColor = hurt.style.borderBottomColor = hurt.style.borderLeftColor = hurt.style.borderRightColor = Palette.Hostile;
             hurt.style.opacity = 0;
 
             pips = Box(root, 32, 28);
@@ -44,8 +46,8 @@ namespace Eco
 
             bossBar = new VisualElement { pickingMode = PickingMode.Ignore };
             bossBar.style.position = Position.Absolute;
-            bossBar.style.bottom = 40;
-            bossBar.style.left = bossBar.style.right = Length.Percent(25);
+            bossBar.style.top = 24;
+            bossBar.style.left = bossBar.style.right = Length.Percent(27);
             root.Add(bossBar);
             Label name = Text(bossBar, 24, FontStyle.Bold);
             name.text = "SEU ECO";
@@ -59,8 +61,15 @@ namespace Eco
             bossFill.style.height = Length.Percent(100);
             bossFill.style.backgroundColor = Palette.Echo;
             track.Add(bossFill);
-            bossHint = Text(bossBar, 17, FontStyle.Normal);
-            bossHint.style.unityTextAlign = TextAnchor.MiddleCenter;
+            habits = Text(bossBar, 21, FontStyle.Normal);
+            habits.style.unityTextAlign = TextAnchor.MiddleCenter;
+            habits.style.marginTop = 4;
+
+            announce = Text(root, 40, FontStyle.Bold);
+            Place(announce, null, 150);
+            announce.style.left = announce.style.right = 0;
+            announce.style.unityTextAlign = TextAnchor.UpperCenter;
+            announce.style.textShadow = new TextShadow { offset = new Vector2(0, 3), blurRadius = 6, color = Palette.Shadow };
 
             debug = Text(root, 16, FontStyle.Normal);
             Place(debug, 32, 90);
@@ -139,27 +148,38 @@ namespace Eco
             {
                 bossShown = Mathf.Lerp(bossShown, game.Echo.Health / game.Echo.maxHealth, 1 - Mathf.Exp(-10 * dt));
                 bossFill.style.width = Length.Percent(bossShown * 100);
-                bossHint.text = game.EchoBrain.Expecting ? $"espera sua esquiva: {SideName(game.EchoBrain.ExpectedDodge)}" : " ";
+                habits.text = HabitList();
             }
+
+            objective.style.display = boss ? DisplayStyle.None : DisplayStyle.Flex;
+            float left = game.State == RunState.Running ? announceUntil - Time.time : 0;
+            announce.style.opacity = Mathf.Clamp01(left * 3);
+            announce.style.scale = new Scale(Vector2.one * (1 + Mathf.Clamp01(left - 1.45f) * 1.2f));
 
             if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
                 debug.style.display = debug.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None;
             if (debug.resolvedStyle.display != DisplayStyle.None)
-                debug.text = "ESTA PARTIDA\n" + game.Current.Describe()
+                debug.text = "ESTA PARTIDA\n" + game.Current.Describe() + "\n" + game.Current.Numbers()
                     + "\n\nMEMÓRIA DO ECO\n" + (game.Previous != null ? game.Previous.Describe() : "vazia: aprende ao vivo");
         }
 
-        static string SideName(DodgeSide side)
+        void Announce(string text, bool good)
         {
-            switch (side)
-            {
-                case DodgeSide.Left: return "esquerda";
-                case DodgeSide.Right: return "direita";
-                case DodgeSide.Back: return "trás";
-                default: return "frente";
-            }
+            announce.text = text;
+            announce.style.color = good ? Palette.Accent : Palette.Echo;
+            announceUntil = Time.time + 1.7f;
         }
 
+        string HabitList()
+        {
+            var line = new System.Text.StringBuilder();
+            foreach (EchoBrain.Read r in game.EchoBrain.reads)
+            {
+                if (line.Length > 0) line.Append("   |   ");
+                line.Append(r.broken ? $"<s><alpha=#66>{r.phrase}</s><alpha=#FF>" : r.phrase);
+            }
+            return line.ToString();
+        }
         void DrawPips(float health)
         {
             pips.Clear();
