@@ -48,7 +48,7 @@ namespace Eco
         public static Actor Player(Vector3 position, Transform parent, EcoConfig c)
         {
             Actor a = Base("Player", position, parent, c);
-            CharacterView.Attach(a, c.playerModel, c.closedHelmet);
+            CharacterView.Attach(a, c.playerModel, c, c.closedHelmet);
             a.team = Team.Player;
             a.color = Palette.Accent;
             a.bulletMaterial = c.accent;
@@ -65,7 +65,7 @@ namespace Eco
         public static Actor Echo(Vector3 position, Transform parent, EcoConfig c)
         {
             Actor a = Base("Eco", position, parent, c);
-            CharacterView.Attach(a, c.echoModel, c.closedHelmet);
+            CharacterView.Attach(a, c.echoModel, c, c.closedHelmet);
             a.color = Palette.Echo;
             a.bulletMaterial = c.echo;
             a.maxHealth = c.echoHealth;
@@ -79,7 +79,7 @@ namespace Eco
         static Actor Hostile(string name, Vector3 position, Transform parent, EcoConfig c, ModelSpec model, float health, float speed, float bodyRadius)
         {
             Actor a = Base(name, position, parent, c, bodyRadius);
-            CharacterView.Attach(a, model, true);
+            CharacterView.Attach(a, model, c, true, harvested: true);
             a.maxHealth = health;
             a.speed = speed;
             a.radius = bodyRadius + 0.05f;

@@ -25,7 +25,5 @@ namespace Eco
         public float idleLift;
         public float runLift;
         public float deathLift;
-        [Tooltip("Segundos até o corpo sumir. 0 = fica")]
-        public float corpseTime;
     }
 }

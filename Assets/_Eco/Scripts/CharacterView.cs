@@ -18,14 +18,16 @@ namespace Eco
         Animator animator;
         ArmAim arm;
         Transform head;
+        bool harvested;
+        EcoConfig config;
         Renderer[] renderers;
         Material[] materials;
         int state;
-        float lift, deadTime;
+        float lift;
         bool dead;
 
         /// Chamar antes de Actor.Initialize, que guarda os materiais do visual.
-        public static void Attach(Actor actor, ModelSpec spec, bool covered)
+        public static void Attach(Actor actor, ModelSpec spec, EcoConfig config, bool covered, bool harvested = false)
         {
             GameObject body = Instantiate(spec.prefab, actor.visual);
             body.transform.localPosition = Vector3.zero;
@@ -36,6 +38,8 @@ namespace Eco
             CharacterView view = body.AddComponent<CharacterView>();
             view.actor = actor;
             view.spec = spec;
+            view.config = config;
+            view.harvested = harvested;
             view.lift = spec.idleLift;
             view.animator = body.GetComponent<Animator>();
             view.animator.runtimeAnimatorController = spec.motion;
@@ -73,7 +77,7 @@ namespace Eco
         {
             if (dead)
             {
-                Decay();
+                SetLift(spec.deathLift, 10);
                 return;
             }
             Vector3 velocity = actor.Velocity;
@@ -117,14 +121,7 @@ namespace Eco
             transform.SetParent(null, true);
             for (int i = 0; i < renderers.Length; i++) renderers[i].sharedMaterial = materials[i];
             Play(Death, 0.05f);
-        }
-
-        void Decay()
-        {
-            deadTime += Time.deltaTime;
-            bool sinking = spec.corpseTime > 0 && deadTime > spec.corpseTime;
-            SetLift(sinking ? -4 : spec.deathLift, sinking ? 2 : 10);
-            if (sinking && deadTime > spec.corpseTime + 1) Destroy(gameObject);
+            if (harvested) Corpse.Begin(gameObject, spec, config);
         }
     }
 }

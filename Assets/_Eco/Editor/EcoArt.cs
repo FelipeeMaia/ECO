@@ -37,7 +37,7 @@ namespace Eco.EditorTools
             config.sounds = new[]
             {
                 Bank(Sound.Shoot, "shot_"), Bank(Sound.HostileShoot, "hostileShot_"), Bank(Sound.Hit, "hit_"),
-                Bank(Sound.Hurt, "hurt_"), Bank(Sound.Kill, "kill_"), Bank(Sound.Boom, "boom_"),
+                Bank(Sound.Dash, "dash_"), Bank(Sound.Hurt, "hurt_"), Bank(Sound.Kill, "kill_"), Bank(Sound.Boom, "boom_"),
                 Bank(Sound.Shield, "shield_"), Bank(Sound.Echo, "echo_"), Bank(Sound.Lock, "doorClose_"), Bank(Sound.Unlock, "doorOpen_")
             };
         }
@@ -87,8 +87,7 @@ namespace Eco.EditorTools
                 scale = scale,
                 stride = stride,
                 coverCenter = cover,
-                coverSize = coverSize,
-                corpseTime = 1.2f
+                coverSize = coverSize
             };
             Measure(spec, path, "Idle", run);
             return spec;

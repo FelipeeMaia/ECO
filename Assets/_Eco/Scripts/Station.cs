@@ -11,6 +11,8 @@ namespace Eco
         public RoomKind kind;
         public int index;
         public Vector3 center;
+        /// Porta que leva à próxima sala. Na última, o próprio centro.
+        public Vector3 exit;
         public readonly List<Transform> gates = new List<Transform>();
         public bool entered;
         public bool cleared;
@@ -49,7 +51,10 @@ namespace Eco
                 Vector2Int? previous = i > 0 ? path[i - 1] - path[i] : (Vector2Int?)null;
                 Vector2Int? following = i < path.Count - 1 ? path[i + 1] - path[i] : (Vector2Int?)null;
                 BuildRoom(room, previous, following);
-                if (following.HasValue) BuildCorridor(room.center, following.Value);
+                room.exit = room.center;
+                if (!following.HasValue) continue;
+                room.exit += new Vector3(following.Value.x * (HalfX + Thickness), 0, following.Value.y * (HalfZ + Thickness));
+                BuildCorridor(room.center, following.Value);
             }
             Current = rooms[0];
             rooms[0].entered = rooms[0].cleared = true;
@@ -212,11 +217,11 @@ namespace Eco
             return Mathf.Abs(d.x) < HalfX - margin && Mathf.Abs(d.z) < HalfZ - margin;
         }
 
-        /// Traz um ponto de impacto para dentro da sala atual.
-        public Vector3 ClampToRoom(Vector3 p, float blastRadius)
+        /// Traz um ponto de impacto para dentro da sala (por padrão, a atual).
+        public Vector3 ClampToRoom(Vector3 p, float blastRadius, Room room = null)
         {
             float margin = Mathf.Max(0.5f, blastRadius - 0.9f);
-            Vector3 c = Current.center;
+            Vector3 c = (room ?? Current).center;
             p.x = Mathf.Clamp(p.x, c.x - HalfX + margin, c.x + HalfX - margin);
             p.z = Mathf.Clamp(p.z, c.z - HalfZ + margin, c.z + HalfZ - margin);
             return p;

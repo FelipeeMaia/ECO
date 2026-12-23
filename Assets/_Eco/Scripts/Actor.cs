@@ -117,7 +117,7 @@ namespace Eco
             dashLeft = config.dashTime;
             nextDash = Time.time + config.dashCooldown;
             Fx.Instance.Burst(Position + Vector3.up * 0.6f, color, 10, 3f);
-            Sfx.Play(Sound.Dash, team == Team.Player ? 0.5f : 0.35f);
+            Sfx.Play(Sound.Dash, team == Team.Player ? 0.62f : 0.43f);
             Dashed?.Invoke(dashDirection);
         }
 

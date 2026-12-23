@@ -37,6 +37,7 @@ namespace Eco
         [Tooltip("Quantos inimigos podem atacar ao mesmo tempo")]
         public int attackTokens = 2;
 
+
         [Header("Eco")]
         public float echoHealth = 45;
         public float echoSpeed = 6.5f;

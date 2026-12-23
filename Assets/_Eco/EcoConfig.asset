@@ -103,6 +103,10 @@ MonoBehaviour:
     gain: 1
     clips:
     - {fileID: 8300000, guid: fd9b4139ca3d25b4899b7076437a79d3, type: 3}
+  - sound: 3
+    gain: 1
+    clips:
+    - {fileID: 8300000, guid: 0f4aff94a00a8ec429abbdffcfcebb68, type: 3}
   playerModel:
     prefab: {fileID: 2242888416370347441, guid: 46744e8c7ab3c254eb5270719bdcbc83, type: 3}
     motion: {fileID: 9100000, guid: fdc9bbe87507f9e4aa4e11f662af5cba, type: 2}
@@ -117,7 +121,6 @@ MonoBehaviour:
     idleLift: 0.019254342
     runLift: 0.18260464
     deathLift: 0.21365643
-    corpseTime: 0
   echoModel:
     prefab: {fileID: 2242888416370347441, guid: 46744e8c7ab3c254eb5270719bdcbc83, type: 3}
     motion: {fileID: 9100000, guid: fdc9bbe87507f9e4aa4e11f662af5cba, type: 2}
@@ -132,7 +135,6 @@ MonoBehaviour:
     idleLift: 0.019254342
     runLift: 0.18260464
     deathLift: 0.21365643
-    corpseTime: 0
   chaserModel:
     prefab: {fileID: 2242888416370347441, guid: 27013f28d8692e441bad1775a98d97f1, type: 3}
     motion: {fileID: 9100000, guid: 11e7548ed1803da4387b55ba6d96fb2f, type: 2}
@@ -147,7 +149,6 @@ MonoBehaviour:
     idleLift: 0.019081414
     runLift: 0.15700722
     deathLift: 0.15881264
-    corpseTime: 1.2
   sentinelModel:
     prefab: {fileID: 2242888416370347441, guid: d16645e30e8545e41ac625586632b5f9, type: 3}
     motion: {fileID: 9100000, guid: bec72197fa588024b896644d353fcfe3, type: 2}
@@ -162,7 +163,6 @@ MonoBehaviour:
     idleLift: 0.00087628514
     runLift: 0.06892591
     deathLift: 0.15525144
-    corpseTime: 1.2
   mortarModel:
     prefab: {fileID: 2242888416370347441, guid: b62dd51a807003841afa874fce068ddf, type: 3}
     motion: {fileID: 9100000, guid: b607582646d28044f93eb5e78c72cafa, type: 2}
@@ -177,7 +177,6 @@ MonoBehaviour:
     idleLift: 0.0008763671
     runLift: 0.026078641
     deathLift: 0.44341695
-    corpseTime: 1.2
   closedHelmet: 1
   floorPieces:
   - {fileID: -7513297493162946847, guid: 8ca5065b18b4c8e48ac4197ca31e4fa8, type: 3}

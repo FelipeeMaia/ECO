@@ -54,6 +54,61 @@ namespace Eco
             }
         }
 
+        /// Peças que voam, quicam, viram luz e são sugadas pela porta de saída da sala.
+        public void Debris(Vector3 position, Material material, int count, float size, Room room)
+        {
+            for (int i = 0; i < count; i++) StartCoroutine(Tumble(position, material, size, room));
+        }
+
+        IEnumerator Tumble(Vector3 position, Material material, float size, Room room)
+        {
+            Vector3 shape = new Vector3(Random.Range(0.25f, 0.7f), Random.Range(0.2f, 0.4f), Random.Range(0.25f, 0.6f)) * size;
+            Transform piece = Shapes.Make(PrimitiveType.Cube, transform, position, shape, material, Random.insideUnitSphere * 180).transform;
+            Vector3 velocity = Random.onUnitSphere * Random.Range(2.5f, 5.5f);
+            velocity.y = Random.Range(3f, 7f);
+            Vector3 spin = Random.insideUnitSphere * 700;
+            float floor = shape.y * 0.5f;
+            float life = Random.Range(0.6f, 0.9f);
+            for (float t = 0; t < life; t += Time.deltaTime)
+            {
+                float dt = Time.deltaTime;
+                velocity.y -= 20 * dt;
+                Vector3 p = GameLoop.Instance.station.ClampToRoom(piece.position + velocity * dt, 0, room);
+                if (p.y < floor)
+                {
+                    p.y = floor;
+                    velocity = new Vector3(velocity.x * 0.55f, -velocity.y * 0.35f, velocity.z * 0.55f);
+                    spin *= 0.45f;
+                }
+                piece.position = p;
+                piece.Rotate(spin * dt, Space.World);
+                yield return null;
+            }
+            yield return Absorb(piece, shape, room.exit);
+            Destroy(piece.gameObject);
+        }
+
+        IEnumerator Absorb(Transform piece, Vector3 shape, Vector3 destination)
+        {
+            piece.GetComponent<Renderer>().sharedMaterial = config.echo;
+            Vector3 from = piece.position;
+            Vector3 to = destination + Vector3.up * 0.8f;
+            Vector3 bend = Vector3.Lerp(from, to, 0.35f) + Random.insideUnitSphere * 2.5f;
+            bend.y = Random.Range(1.5f, 3f);
+            float duration = 0.45f + Vector3.Distance(from, to) * 0.035f;
+            float trail = 0;
+            for (float t = 0; t < 1; t += Time.deltaTime / duration)
+            {
+                float k = t * t;
+                piece.position = Vector3.Lerp(Vector3.Lerp(from, bend, k), Vector3.Lerp(bend, to, k), k);
+                piece.localScale = Vector3.Lerp(shape, Vector3.one * 0.16f, Mathf.Clamp01(t * 3));
+                trail += Time.deltaTime * 40;
+                for (; trail > 1; trail--) Burst(piece.position, Palette.Echo, 1, 0.4f);
+                yield return null;
+            }
+            Burst(to, Palette.Echo, 3, 3);
+        }
+
         public void Shake(float force)
         {
             Vector2 d = Random.insideUnitCircle.normalized * force;
