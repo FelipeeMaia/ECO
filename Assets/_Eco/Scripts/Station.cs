@@ -19,7 +19,7 @@ namespace Eco
     /// Gera a estação a partir de uma semente: um caminho de salas com cobertura simétrica.
     public class Station : MonoBehaviour
     {
-        const float HalfX = 13, HalfZ = 9, Corridor = 5, DoorHalf = 2, GateOpen = -0.95f, GateClosed = 0.35f, WallHeight = 1.15f, CoverHeight = 1.25f, Thickness = 1;
+        const float HalfX = 13, HalfZ = 9, Corridor = 5, DoorHalf = 2, GateOpen = -0.95f, GateClosed = 0.35f, WallHeight = 1.15f, CoverHeight = 1.25f, FloorSurface = 0.3f, Thickness = 1;
         static readonly Vector2Int[] steps = { Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down };
 
         public readonly List<Room> rooms = new List<Room>();
@@ -81,15 +81,17 @@ namespace Eco
             {
                 bool door = side == a || side == b;
                 bool horizontal = side.x != 0;
+                // Só um dos eixos cobre os cantos: duas paredes no mesmo lugar piscam.
+                float corner = horizontal ? 0 : Thickness;
                 float half = horizontal ? HalfZ : HalfX;
                 Vector3 along = horizontal ? Vector3.forward : Vector3.right;
                 Vector3 origin = new Vector3(side.x * (HalfX + Thickness * 0.5f), 0, side.y * (HalfZ + Thickness * 0.5f));
                 if (!door)
                 {
-                    Wall(root, origin, along, half * 2 + Thickness * 2);
+                    Wall(root, origin, along, (half + corner) * 2);
                     continue;
                 }
-                float segment = half + Thickness - DoorHalf;
+                float segment = half + corner - DoorHalf;
                 Wall(root, origin + along * (DoorHalf + segment * 0.5f), along, segment);
                 Wall(root, origin - along * (DoorHalf + segment * 0.5f), along, segment);
                 room.gates.Add(Gate(root, origin, along));
@@ -163,7 +165,7 @@ namespace Eco
                 for (int z = 0; z < countZ; z++)
                 {
                     Mesh piece = Pick(config.floorPieces, 0.16f);
-                    var position = new Vector3((x + 0.5f) * sizeX - halfX, -piece.bounds.max.y, (z + 0.5f) * sizeZ - halfZ);
+                    var position = new Vector3((x + 0.5f) * sizeX - halfX, -FloorSurface, (z + 0.5f) * sizeZ - halfZ);
                     floors.Add(piece, position, 0, new Vector3(sizeX, 1, sizeZ));
                 }
         }
@@ -264,7 +266,7 @@ namespace Eco
             for (int i = 0; i < 40; i++)
             {
                 Vector3 p = room.center + new Vector3(Range(-HalfX + 2, HalfX - 2), 0, Range(-HalfZ + 2, HalfZ - 2));
-                if (Physics.CheckSphere(p + Vector3.up, 0.9f, Actor.WallMask)) continue;
+                if (Physics.CheckSphere(p + Vector3.up, 1.1f, Actor.WallMask)) continue;
                 float distance = (p - player).magnitude;
                 if (distance > 7) return p;
                 if (distance <= bestDistance) continue;

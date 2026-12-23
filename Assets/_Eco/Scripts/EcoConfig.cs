@@ -71,9 +71,12 @@ namespace Eco
         [Tooltip("Sons gravados. Um som sem banco usa a versão sintetizada")]
         public SoundBank[] sounds = new SoundBank[0];
 
-        [Header("Personagem")]
-        public GameObject astronaut;
-        public RuntimeAnimatorController astronautMotion;
+        [Header("Modelos")]
+        public ModelSpec playerModel;
+        public ModelSpec echoModel;
+        public ModelSpec chaserModel;
+        public ModelSpec sentinelModel;
+        public ModelSpec mortarModel;
         [Tooltip("Desligado, mostra a cabeça original do modelo")]
         public bool closedHelmet = true;
 
@@ -86,8 +89,6 @@ namespace Eco
         public Material stationFloor;
         public Material stationWall;
         public Material stationCover;
-        public Material playerSuit;
-        public Material echoSuit;
         public Material floor;
         public Material floorAlt;
         public Material wall;

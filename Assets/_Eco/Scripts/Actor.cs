@@ -18,6 +18,7 @@ namespace Eco
         public float maxHealth = 1;
         public float speed = 5;
         public float radius = 0.5f;
+        public float bodyRadius = 0.45f;
         public float fireInterval = 0.2f;
         public float bulletSpeed = 12;
         public float hitInvulnerability;
@@ -35,6 +36,8 @@ namespace Eco
         public Vector3 Position => transform.position;
         /// Devolve tiros em vez de levar dano.
         public bool Reflecting { get; set; }
+        /// Tem pernas animadas: nada de flutuar nem inclinar o corpo para dentro do chão.
+        public bool Grounded { get; set; }
         public int Reflected { get; set; }
         public float DamageMultiplier { get; set; } = 1;
 
@@ -80,6 +83,9 @@ namespace Eco
             direction = Flat(direction);
             if (direction.sqrMagnitude > 0.001f) Facing = direction.normalized;
         }
+
+        /// Ataques sem projétil também contam para a animação.
+        public void NotifyAttack() => LastFireTime = Time.time;
 
         internal void TryFire()
         {
@@ -168,8 +174,9 @@ namespace Eco
         {
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(Facing), 1 - Mathf.Exp(-25 * dt));
             Vector3 lean = transform.InverseTransformDirection(Dashing ? dashDirection * 2.2f : Velocity / Mathf.Max(speed, 0.1f));
-            visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.Euler(lean.z * 12, 0, -lean.x * 12), 1 - Mathf.Exp(-14 * dt));
-            visual.localPosition = Vector3.up * (Mathf.Sin(Time.time * 3 + bobPhase) * 0.05f);
+            float tilt = Grounded ? 5 : 12;
+            visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.Euler(lean.z * tilt, 0, -lean.x * tilt), 1 - Mathf.Exp(-14 * dt));
+            if (!Grounded) visual.localPosition = Vector3.up * (Mathf.Sin(Time.time * 3 + bobPhase) * 0.05f);
             Vector3 stretch = Dashing ? new Vector3(0.8f, 0.8f, 1.35f) : Vector3.one;
             visual.localScale = Vector3.Lerp(visual.localScale, stretch, 1 - Mathf.Exp(-20 * dt));
 

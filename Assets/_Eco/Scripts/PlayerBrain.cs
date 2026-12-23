@@ -68,7 +68,7 @@ namespace Eco
             if (actor.LastFireTime > lastShot)
             {
                 lastShot = actor.LastFireTime;
-                Sfx.Play(Sound.Shoot, 0.32f);
+                Sfx.Play(Sound.Shoot, 0.5f);
                 Fx.Instance.Shake(config.shakeOnFire);
             }
 

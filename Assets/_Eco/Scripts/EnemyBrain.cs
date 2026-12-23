@@ -78,7 +78,7 @@ namespace Eco
                 if (other == actor || other.team != actor.team) continue;
                 Vector3 away = Actor.Flat(actor.Position - other.Position);
                 float gap = away.magnitude;
-                if (gap > 0.01f && gap < 2.2f) desired += away / gap * (2.2f - gap);
+                if (gap > 0.01f && gap < 2.6f) desired += away / gap * (2.6f - gap);
             }
             if (desired.sqrMagnitude < 0.02f) return;
 
@@ -88,7 +88,7 @@ namespace Eco
             foreach (Vector3 d in directions)
             {
                 float score = Vector3.Dot(d, desired.normalized);
-                if (Physics.SphereCast(actor.Position + Vector3.up, 0.45f, d, out RaycastHit hit, 2.2f, Actor.WallMask))
+                if (Physics.SphereCast(actor.Position + Vector3.up, actor.bodyRadius, d, out RaycastHit hit, 2.2f, Actor.WallMask))
                     score -= 1.6f * (1 - hit.distance / 2.2f);
                 score += 0.15f * Vector3.Dot(d, actor.Velocity.normalized);
                 if (score <= bestScore) continue;
@@ -154,11 +154,12 @@ namespace Eco
                 yield return null;
             }
             HideLine();
+            actor.NotifyAttack();
             actor.Do(new DashCommand(direction));
             bool connected = false;
             while (actor.Dashing)
             {
-                if (!connected && ToTarget.magnitude < 1.2f) connected = target.Hurt(1, direction * 10);
+                if (!connected && ToTarget.magnitude < 1.4f) connected = target.Hurt(1, direction * 10);
                 yield return null;
             }
             yield return new WaitForSeconds(0.55f);
@@ -218,6 +219,7 @@ namespace Eco
             MoveToward(KeepRange(11f, 0.3f));
             if (Time.time < nextAttack) return;
             nextAttack = Time.time + Random.Range(2.2f, 3.2f);
+            actor.NotifyAttack();
             StartCoroutine(Bombard());
         }
 

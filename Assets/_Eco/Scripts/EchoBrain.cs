@@ -319,7 +319,7 @@ namespace Eco
         IEnumerator Mirror()
         {
             shield = MakeShield();
-            Sfx.Play(Sound.Lock, 0.6f);
+            Sfx.Play(Sound.Shield, 0.9f);
             yield return new WaitForSeconds(config.echoTelegraph * 0.75f);
             actor.Reflecting = true;
             actor.Reflected = 0;

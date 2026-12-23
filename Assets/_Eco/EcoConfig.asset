@@ -50,57 +50,140 @@ MonoBehaviour:
   musicVolume: 0.5
   sounds:
   - sound: 0
-    gain: 0.8
+    gain: 1
     clips:
-    - {fileID: 8300000, guid: bf38274b68f2ed04487188fd56273a7a, type: 3}
-    - {fileID: 8300000, guid: 04f748412c4b7a344afa94c3bbab181d, type: 3}
-    - {fileID: 8300000, guid: efcba08969f65c944840c92ca8069ac9, type: 3}
-    - {fileID: 8300000, guid: 21d9240ad208add4a911889abca5bd6f, type: 3}
-    - {fileID: 8300000, guid: 8a6c3668178c85e4a9a2beae13c7d40b, type: 3}
+    - {fileID: 8300000, guid: d8fb5b482849bcc4ca524b84d973cf04, type: 3}
+    - {fileID: 8300000, guid: 1870adb1e253f754391a52e75a1bb43c, type: 3}
+    - {fileID: 8300000, guid: 6b1e5d9e71830d446a384d62455c6a1a, type: 3}
+    - {fileID: 8300000, guid: ab1b39332f56c96468caf0f9a707c4d7, type: 3}
   - sound: 1
-    gain: 0.7
+    gain: 1
     clips:
-    - {fileID: 8300000, guid: 979d131bf7bc7e84a8911e4e4991cace, type: 3}
-    - {fileID: 8300000, guid: e57aa8d89f74d474bbf7065038460c63, type: 3}
-    - {fileID: 8300000, guid: 1153f0b6f8d1cd8449bb1841c0d01ca5, type: 3}
-    - {fileID: 8300000, guid: 51cf129e2240f3b4e8b62329498ae84b, type: 3}
-    - {fileID: 8300000, guid: 6831fa6514e33b744b4146ac069a8457, type: 3}
+    - {fileID: 8300000, guid: ef3558db59f52a14c97118188ca4e964, type: 3}
+    - {fileID: 8300000, guid: a8c5990ea94fa6d488f57164b67115b7, type: 3}
+    - {fileID: 8300000, guid: daf247361aa7a474890d3f5ff9a19c4e, type: 3}
+    - {fileID: 8300000, guid: 5b858e9eac1234b438179ca179f384e6, type: 3}
   - sound: 2
-    gain: 0.7
+    gain: 1
     clips:
-    - {fileID: 8300000, guid: 05315119c5bd015448132965da8ea986, type: 3}
-    - {fileID: 8300000, guid: 599b9ef39fa562c4197f3bec16813102, type: 3}
-    - {fileID: 8300000, guid: 445d3feda9456904ebc64053b5b39b8c, type: 3}
-    - {fileID: 8300000, guid: 651648d33403759458730d3e7cbd8ef9, type: 3}
-    - {fileID: 8300000, guid: 445f6232590559449a3b0f07cc31bd15, type: 3}
+    - {fileID: 8300000, guid: 0ab5c67ecfb0e6a42b278b67f5b98572, type: 3}
+    - {fileID: 8300000, guid: d9c336469fa107f4dae090b0dd329f1b, type: 3}
+    - {fileID: 8300000, guid: 0cf3d9207a8c71349a433c6b2f9a447f, type: 3}
+    - {fileID: 8300000, guid: fd4d1e4ec1a093944a2855efc9a1afb6, type: 3}
+  - sound: 3
+    gain: 1
+    clips:
+    - {fileID: 8300000, guid: 0f4aff94a00a8ec429abbdffcfcebb68, type: 3}
+    - {fileID: 8300000, guid: 5f413a8ed949d8747811e1a679a4dd39, type: 3}
+    - {fileID: 8300000, guid: dca81d2acbde4fe4084e905372434db1, type: 3}
+  - sound: 4
+    gain: 1
+    clips:
+    - {fileID: 8300000, guid: 09fdbc8d6df9c9641a43860319984f5d, type: 3}
+    - {fileID: 8300000, guid: 430490f1543b26a43ac49806df368854, type: 3}
+    - {fileID: 8300000, guid: 54036559b7e1c4b4ab9c06b9924fae21, type: 3}
   - sound: 5
-    gain: 0.7
+    gain: 1
     clips:
-    - {fileID: 8300000, guid: da3c8fbce337599469232684e5b4c3b4, type: 3}
-    - {fileID: 8300000, guid: 296f6fbe71f525540ba8916518199805, type: 3}
-    - {fileID: 8300000, guid: 6e75deb0d743e09499c4d2453f7c3c5a, type: 3}
-    - {fileID: 8300000, guid: 1be9bf6cc60a8514dbe7ea9d6b679ef5, type: 3}
+    - {fileID: 8300000, guid: 1890676584549ee4cae3aa7f02340971, type: 3}
+    - {fileID: 8300000, guid: 5d16ae3dae830f74db4398963b8f786f, type: 3}
+    - {fileID: 8300000, guid: ddf604fcc0ca73443bb7b56fcd7db23b, type: 3}
   - sound: 6
-    gain: 0.9
+    gain: 1
     clips:
-    - {fileID: 8300000, guid: 67fd5e787d388f34aa250c746d790b3b, type: 3}
-    - {fileID: 8300000, guid: f027e88dc9694df43b438520138d1713, type: 3}
+    - {fileID: 8300000, guid: e8a05876a3bdbaa4c91ce41e38f9d331, type: 3}
+    - {fileID: 8300000, guid: c37234208de6d05438c04bdc3402593f, type: 3}
+  - sound: 12
+    gain: 1
+    clips:
+    - {fileID: 8300000, guid: 4676027809f6ee742b7b8f5370864784, type: 3}
+  - sound: 9
+    gain: 1
+    clips:
+    - {fileID: 8300000, guid: 5e8d7e2070af5654eb7848e7ec0ec6c8, type: 3}
   - sound: 7
-    gain: 0.9
+    gain: 1
     clips:
     - {fileID: 8300000, guid: 2dfc6e7f6e6896b4c82990d6d9291597, type: 3}
   - sound: 8
-    gain: 0.9
+    gain: 1
     clips:
     - {fileID: 8300000, guid: fd9b4139ca3d25b4899b7076437a79d3, type: 3}
-  - sound: 9
-    gain: 0.9
-    clips:
-    - {fileID: 8300000, guid: da9721fd332fc20449ae1ebf8fb6e43a, type: 3}
-    - {fileID: 8300000, guid: c6175637c26bec94d81ec4166c08e708, type: 3}
-    - {fileID: 8300000, guid: e2474a131565cc243b8958a3c8969ff5, type: 3}
-  astronaut: {fileID: 2242888416370347441, guid: 46744e8c7ab3c254eb5270719bdcbc83, type: 3}
-  astronautMotion: {fileID: 9100000, guid: fdc9bbe87507f9e4aa4e11f662af5cba, type: 2}
+  playerModel:
+    prefab: {fileID: 2242888416370347441, guid: 46744e8c7ab3c254eb5270719bdcbc83, type: 3}
+    motion: {fileID: 9100000, guid: fdc9bbe87507f9e4aa4e11f662af5cba, type: 2}
+    suit: {fileID: 2100000, guid: 5a5de37b42bb39a438948d67a622f9db, type: 2}
+    shell: {fileID: 2100000, guid: a0a2ee3277d07b349b33af062cb44d4c, type: 2}
+    glow: {fileID: 2100000, guid: 95c144f62af837d4d883bbad2c515d25, type: 2}
+    scale: 0.76
+    aims: 1
+    stride: 6
+    coverCenter: {x: 0.0006383552, y: 2.0727422, z: -0.069541425}
+    coverSize: 1.05
+    idleLift: 0.019254342
+    runLift: 0.18260464
+    deathLift: 0.21365643
+    corpseTime: 0
+  echoModel:
+    prefab: {fileID: 2242888416370347441, guid: 46744e8c7ab3c254eb5270719bdcbc83, type: 3}
+    motion: {fileID: 9100000, guid: fdc9bbe87507f9e4aa4e11f662af5cba, type: 2}
+    suit: {fileID: 2100000, guid: a21dc782eaaf9df4087ee6117bc7f913, type: 2}
+    shell: {fileID: 2100000, guid: ed943607ca0975e4cb5f0f709ea9bcf3, type: 2}
+    glow: {fileID: 2100000, guid: 3cfaa28648de6144da438ba425c1df49, type: 2}
+    scale: 0.76
+    aims: 1
+    stride: 6
+    coverCenter: {x: 0.0006383552, y: 2.0727422, z: -0.069541425}
+    coverSize: 1.05
+    idleLift: 0.019254342
+    runLift: 0.18260464
+    deathLift: 0.21365643
+    corpseTime: 0
+  chaserModel:
+    prefab: {fileID: 2242888416370347441, guid: 27013f28d8692e441bad1775a98d97f1, type: 3}
+    motion: {fileID: 9100000, guid: 11e7548ed1803da4387b55ba6d96fb2f, type: 2}
+    suit: {fileID: 2100000, guid: 427c17f3c322f20409da9c8ccb0eb2f4, type: 2}
+    shell: {fileID: 2100000, guid: d59c9266bc2bac54fa8cac4489091133, type: 2}
+    glow: {fileID: 2100000, guid: 8d9e0138d4273714a9aec1f91101d4cf, type: 2}
+    scale: 0.58
+    aims: 0
+    stride: 5
+    coverCenter: {x: 0, y: 2.62, z: 0.42}
+    coverSize: 1
+    idleLift: 0.019081414
+    runLift: 0.15700722
+    deathLift: 0.15881264
+    corpseTime: 1.2
+  sentinelModel:
+    prefab: {fileID: 2242888416370347441, guid: d16645e30e8545e41ac625586632b5f9, type: 3}
+    motion: {fileID: 9100000, guid: bec72197fa588024b896644d353fcfe3, type: 2}
+    suit: {fileID: 2100000, guid: ea678f5f74be3854db9a8c9703fb3005, type: 2}
+    shell: {fileID: 2100000, guid: d59c9266bc2bac54fa8cac4489091133, type: 2}
+    glow: {fileID: 2100000, guid: 8d9e0138d4273714a9aec1f91101d4cf, type: 2}
+    scale: 0.6
+    aims: 0
+    stride: 2.5
+    coverCenter: {x: 0, y: 2.8, z: 0.22}
+    coverSize: 1.1
+    idleLift: 0.00087628514
+    runLift: 0.06892591
+    deathLift: 0.15525144
+    corpseTime: 1.2
+  mortarModel:
+    prefab: {fileID: 2242888416370347441, guid: b62dd51a807003841afa874fce068ddf, type: 3}
+    motion: {fileID: 9100000, guid: b607582646d28044f93eb5e78c72cafa, type: 2}
+    suit: {fileID: 2100000, guid: 997263cb59e1a3146a7d671bec5d5824, type: 2}
+    shell: {fileID: 2100000, guid: d59c9266bc2bac54fa8cac4489091133, type: 2}
+    glow: {fileID: 2100000, guid: 8d9e0138d4273714a9aec1f91101d4cf, type: 2}
+    scale: 0.8
+    aims: 0
+    stride: 2.2
+    coverCenter: {x: 0, y: 2.5, z: 0}
+    coverSize: 1.15
+    idleLift: 0.0008763671
+    runLift: 0.026078641
+    deathLift: 0.44341695
+    corpseTime: 1.2
   closedHelmet: 1
   floorPieces:
   - {fileID: -7513297493162946847, guid: 8ca5065b18b4c8e48ac4197ca31e4fa8, type: 3}
@@ -118,8 +201,6 @@ MonoBehaviour:
   stationFloor: {fileID: 2100000, guid: 64031c4fd3773934c9faa230cadb3cb2, type: 2}
   stationWall: {fileID: 2100000, guid: 1304c817a1948c4429d4f6e24affde88, type: 2}
   stationCover: {fileID: 2100000, guid: 9b0ac2b243343334099f6be7a1f2d205, type: 2}
-  playerSuit: {fileID: 2100000, guid: 5a5de37b42bb39a438948d67a622f9db, type: 2}
-  echoSuit: {fileID: 2100000, guid: a21dc782eaaf9df4087ee6117bc7f913, type: 2}
   floor: {fileID: 2100000, guid: cdf3a98b25cb23e4a965cff5844d6ab2, type: 2}
   floorAlt: {fileID: 2100000, guid: a64cc9b2cb00c3d45bc930a43abfda34, type: 2}
   wall: {fileID: 2100000, guid: fb8d481280fd4bd46b598fe1b96e6afe, type: 2}

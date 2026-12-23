@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Eco
 {
-    public enum Sound { Shoot, HostileShoot, Hit, Dash, Hurt, Kill, Boom, Lock, Unlock, Echo, Win, Lose }
+    public enum Sound { Shoot, HostileShoot, Hit, Dash, Hurt, Kill, Boom, Lock, Unlock, Echo, Win, Lose, Shield }
 
     /// Efeitos provisórios sintetizados na inicialização. Sobrevive ao reinício da cena.
     public class Sfx : MonoBehaviour
@@ -38,6 +38,7 @@ namespace Eco
             Add(Sound.Lock, 0.3f, 140, 85, 0.4f, 11);
             Add(Sound.Unlock, 0.5f, 330, 660, 0.02f, 6);
             Add(Sound.Echo, 1.4f, 90, 360, 0.2f, 2);
+            Add(Sound.Shield, 0.9f, 120, 240, 0.15f, 3);
             Add(Sound.Win, 1.2f, 330, 990, 0.02f, 3);
             Add(Sound.Lose, 1.2f, 260, 65, 0.1f, 3);
 

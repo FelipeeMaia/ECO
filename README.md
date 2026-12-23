@@ -4,6 +4,8 @@ A top-down action roguelite made in Unity. The station records how you fight and
 
 ![Fighting the Echo](docs/echo-fight.png)
 
+![Combat room](docs/combat.png)
+
 **Status:** prototype in development. In-game text is in Brazilian Portuguese.
 
 ## Running it
@@ -39,14 +41,15 @@ Everything lives in `Assets/_Eco`.
 - `Scripts/EchoBrain.cs`: how the Echo imitates, exploits and relearns.
 - `Scripts/Commands.cs`: the command interface shared by the player, the enemies and the Echo.
 - `Scripts/Station.cs`: procedural room generation.
+- `Scripts/ArmAim.cs`: keeps the gun on target and tucks it in near walls.
 - **ECO > Reconstruir cena** (editor menu): rebuilds the scene, materials and lighting. It overwrites manual changes to those.
 
 ## Credits
 
 Third-party assets, all released under [CC0](http://creativecommons.org/publicdomain/zero/1.0/):
 
-- Astronaut: [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html) by Quaternius
-- Station pieces: [Space Station Kit](https://kenney.nl/assets/space-station-kit) by Kenney (recolored)
-- Sound effects: [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney
+- Astronaut and mechs: [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html) by Quaternius
+- Station pieces: [Space Station Kit](https://kenney.nl/assets/space-station-kit) by Kenney, recolored
+- Sound effects: [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney, edited and layered
 
-Music and the remaining sound effects are synthesized in code.
+Music and the win and lose sounds are synthesized in code.

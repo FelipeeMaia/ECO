@@ -2,79 +2,105 @@ using UnityEngine;
 
 namespace Eco
 {
-    /// Astronauta animado de um Actor. Jogador e Eco usam o mesmo corpo, com cores opostas.
+    /// Corpo animado de um Actor. As animações são escolhidas pelo que ele está fazendo.
     public class CharacterView : MonoBehaviour
     {
-        const float Height = 2.2f;
-        const float FiringMemory = 0.25f;
+        const float AttackMemory = 0.35f;
         static readonly int Idle = Animator.StringToHash("Idle");
         static readonly int Run = Animator.StringToHash("Run");
         static readonly int RunShoot = Animator.StringToHash("RunShoot");
+        static readonly int Attack = Animator.StringToHash("Attack");
         static readonly int Death = Animator.StringToHash("Death");
         static readonly int Rate = Animator.StringToHash("Rate");
 
         Actor actor;
+        ModelSpec spec;
         Animator animator;
+        ArmAim arm;
         Transform head;
         Renderer[] renderers;
         Material[] materials;
         int state;
+        float lift, deadTime;
         bool dead;
 
         /// Chamar antes de Actor.Initialize, que guarda os materiais do visual.
-        public static void Attach(Actor actor, EcoConfig config, Material suit, Material shell, Material glow)
+        public static void Attach(Actor actor, ModelSpec spec, bool covered)
         {
-            GameObject body = Instantiate(config.astronaut, actor.visual);
+            GameObject body = Instantiate(spec.prefab, actor.visual);
             body.transform.localPosition = Vector3.zero;
             body.transform.localRotation = Quaternion.identity;
-            foreach (Renderer r in body.GetComponentsInChildren<Renderer>()) r.sharedMaterial = suit;
-            float height = body.GetComponentInChildren<SkinnedMeshRenderer>().bounds.size.y;
-            body.transform.localScale *= Height / height;
+            body.transform.localScale = Vector3.one * spec.scale;
+            foreach (Renderer r in body.GetComponentsInChildren<Renderer>()) r.sharedMaterial = spec.suit;
 
             CharacterView view = body.AddComponent<CharacterView>();
             view.actor = actor;
+            view.spec = spec;
+            view.lift = spec.idleLift;
             view.animator = body.GetComponent<Animator>();
-            view.animator.runtimeAnimatorController = config.astronautMotion;
+            view.animator.runtimeAnimatorController = spec.motion;
             view.animator.applyRootMotion = false;
-            if (config.closedHelmet) view.CloseHelmet(shell, glow);
+            if (covered) view.CoverHead();
+            if (spec.aims) view.arm = new ArmAim(body.transform);
             view.renderers = body.GetComponentsInChildren<Renderer>();
             view.materials = System.Array.ConvertAll(view.renderers, r => r.sharedMaterial);
+            actor.Grounded = true;
             actor.Died += view.OnDied;
         }
 
-        void CloseHelmet(Material shell, Material glow)
+        void CoverHead()
         {
-            foreach (Transform t in GetComponentsInChildren<Transform>())
-                if (t.name == "Head") head = t;
-            Vector3 center = actor.visual.InverseTransformPoint(head.position) + new Vector3(0, 0.06f, 0.02f);
-            Transform neck = head.parent;
-            Part(PrimitiveType.Sphere, center, new Vector3(0.8f, 0.78f, 0.8f), shell);
-            Part(PrimitiveType.Sphere, center + new Vector3(0, 0.1f, 0.13f), new Vector3(0.64f, 0.56f, 0.62f), glow);
+            head = Find(transform, "Head");
+            float size = spec.coverSize;
+            Part(Vector3.zero, Vector3.one, spec.shell);
+            Part(new Vector3(0, 0.125f, 0.165f), new Vector3(0.8f, 0.7f, 0.78f), spec.glow);
 
-            void Part(PrimitiveType type, Vector3 position, Vector3 scale, Material material)
+            void Part(Vector3 offset, Vector3 shape, Material material)
             {
-                GameObject part = Shapes.Make(type, actor.visual, position, scale, material);
-                part.transform.SetParent(neck, true);
+                GameObject part = Shapes.Make(PrimitiveType.Sphere, transform, spec.coverCenter + offset * size, shape * size, material);
+                part.transform.SetParent(head.parent, true);
             }
+        }
+
+        public static Transform Find(Transform root, string bone)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>())
+                if (t.name == bone) return t;
+            return null;
         }
 
         void Update()
         {
-            if (dead) return;
+            if (dead)
+            {
+                Decay();
+                return;
+            }
             Vector3 velocity = actor.Velocity;
             bool moving = velocity.magnitude > 0.6f || actor.Dashing;
-            bool firing = Time.time - actor.LastFireTime < FiringMemory;
-            Play(!moving ? Idle : firing ? RunShoot : Run, 0.1f);
+            bool attacking = Time.time - actor.LastFireTime < AttackMemory;
+            if (spec.aims) Play(!moving ? Idle : attacking ? RunShoot : Run, 0.1f);
+            else Play(attacking ? Attack : moving ? Run : Idle, 0.1f);
 
             // Recuando de frente para o alvo, a corrida toca ao contrário.
             float direction = Vector3.Dot(velocity, actor.Facing) < -0.3f * velocity.magnitude ? -1 : 1;
-            animator.SetFloat(Rate, direction * Mathf.Clamp(velocity.magnitude / 6f, 0.6f, 1.4f));
+            animator.SetFloat(Rate, direction * Mathf.Clamp(velocity.magnitude / spec.stride, 0.6f, 1.6f));
+            SetLift(moving ? spec.runLift : spec.idleLift, 12);
         }
 
         void LateUpdate()
         {
-            // As animações escrevem na escala do osso, por isso todo quadro.
+            // As animações escrevem nos ossos, por isso todo quadro.
             if (head) head.localScale = Vector3.one * 0.001f;
+            if (!dead && arm != null) arm.Apply(actor, spec.scale);
+        }
+
+        void SetLift(float target, float speed)
+        {
+            lift = Mathf.Lerp(lift, target, 1 - Mathf.Exp(-speed * Time.deltaTime));
+            Vector3 p = transform.localPosition;
+            p.y = lift * spec.scale;
+            transform.localPosition = p;
         }
 
         void Play(int next, float blend)
@@ -91,6 +117,14 @@ namespace Eco
             transform.SetParent(null, true);
             for (int i = 0; i < renderers.Length; i++) renderers[i].sharedMaterial = materials[i];
             Play(Death, 0.05f);
+        }
+
+        void Decay()
+        {
+            deadTime += Time.deltaTime;
+            bool sinking = spec.corpseTime > 0 && deadTime > spec.corpseTime;
+            SetLift(sinking ? -4 : spec.deathLift, sinking ? 2 : 10);
+            if (sinking && deadTime > spec.corpseTime + 1) Destroy(gameObject);
         }
     }
 }
