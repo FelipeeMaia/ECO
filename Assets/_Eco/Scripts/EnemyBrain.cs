@@ -223,7 +223,7 @@ namespace Eco
 
         IEnumerator Bombard()
         {
-            Vector3 point = target.Position + target.Velocity * (FlightTime * 0.55f);
+            Vector3 point = GameLoop.Instance.station.ClampToRoom(target.Position + target.Velocity * (FlightTime * 0.55f), BlastRadius);
             Fx.Instance.Disc(point, BlastRadius, FlightTime);
             Sfx.Play(Sound.HostileShoot, 0.35f);
             yield return new WaitForSeconds(FlightTime);

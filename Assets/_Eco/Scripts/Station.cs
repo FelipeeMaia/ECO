@@ -177,6 +177,16 @@ namespace Eco
             return Mathf.Abs(d.x) < HalfX - margin && Mathf.Abs(d.z) < HalfZ - margin;
         }
 
+        /// Traz um ponto de impacto para dentro da sala atual.
+        public Vector3 ClampToRoom(Vector3 p, float blastRadius)
+        {
+            float margin = Mathf.Max(0.5f, blastRadius - 0.9f);
+            Vector3 c = Current.center;
+            p.x = Mathf.Clamp(p.x, c.x - HalfX + margin, c.x + HalfX - margin);
+            p.z = Mathf.Clamp(p.z, c.z - HalfZ + margin, c.z + HalfZ - margin);
+            return p;
+        }
+
         /// Sala nova em que o jogador acabou de entrar, ou null.
         public Room Track(Vector3 player)
         {

@@ -92,7 +92,7 @@ namespace Eco
         {
             if (Dead) return;
             LastFireTime = Time.time;
-            Bullets.Instance.Spawn(this, Position + Vector3.up + direction * (radius + 0.4f), direction * bulletSpeed);
+            Bullets.Instance.Spawn(this, direction, radius + 0.4f);
             knockback -= direction * 1.2f;
         }
 

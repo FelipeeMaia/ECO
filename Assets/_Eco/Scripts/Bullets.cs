@@ -26,8 +26,18 @@ namespace Eco
 
         void Awake() => Instance = this;
 
-        public void Spawn(Actor owner, Vector3 position, Vector3 velocity)
+        public void Spawn(Actor owner, Vector3 direction, float muzzle)
         {
+            Vector3 origin = owner.Position + Vector3.up;
+            Vector3 position = origin + direction * muzzle;
+            Vector3 velocity = direction * owner.bulletSpeed;
+            // Varre do corpo até o cano: encostado na parede, o tiro morre nela em vez de nascer do outro lado.
+            if (Physics.SphereCast(origin, Radius, direction, out RaycastHit wall, muzzle, Actor.WallMask))
+            {
+                Fx.Instance.Burst(origin + direction * wall.distance, owner.color, 4, 3f);
+                return;
+            }
+
             Bullet b = pool.Count > 0 ? pool.Pop() : Create();
             b.position = position;
             b.velocity = velocity;

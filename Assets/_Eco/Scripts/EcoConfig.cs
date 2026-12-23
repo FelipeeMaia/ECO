@@ -56,6 +56,10 @@ namespace Eco
         public float shakeOnKill = 0.25f;
         public float shakeOnFire = 0.04f;
 
+        [Header("Som")]
+        [Range(0, 1)] public float effectsVolume = 0.8f;
+        [Range(0, 1)] public float musicVolume = 0.5f;
+
         [Header("Materiais")]
         public Material floor;
         public Material floorAlt;

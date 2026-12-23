@@ -50,7 +50,9 @@ namespace Eco.EditorTools
             fxData.FindProperty("impulse").objectReferenceValue = impulse;
             fxData.ApplyModifiedPropertiesWithoutUndo();
             game.AddComponent<Bullets>();
-            game.AddComponent<Sfx>();
+            var audio = new GameObject("Audio");
+            audio.AddComponent<Sfx>().config = config;
+            audio.AddComponent<Music>().config = config;
             var loop = game.AddComponent<GameLoop>();
             loop.config = config;
             loop.fx = fx;

@@ -46,6 +46,8 @@ MonoBehaviour:
   shakeOnHurt: 0.6
   shakeOnKill: 0.25
   shakeOnFire: 0.04
+  effectsVolume: 0.8
+  musicVolume: 0.5
   floor: {fileID: 2100000, guid: cdf3a98b25cb23e4a965cff5844d6ab2, type: 2}
   floorAlt: {fileID: 2100000, guid: a64cc9b2cb00c3d45bc930a43abfda34, type: 2}
   wall: {fileID: 2100000, guid: fb8d481280fd4bd46b598fe1b96e6afe, type: 2}

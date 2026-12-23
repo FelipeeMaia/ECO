@@ -341,6 +341,7 @@ namespace Eco
 
         IEnumerator Blast(Vector3 point, float radius, float delay)
         {
+            point = GameLoop.Instance.station.ClampToRoom(point, radius);
             Fx.Instance.Disc(point, radius, delay, config.echoGlass);
             yield return new WaitForSeconds(delay);
             Fx.Instance.Burst(point + Vector3.up * 0.3f, Palette.Echo, 24, 8);
