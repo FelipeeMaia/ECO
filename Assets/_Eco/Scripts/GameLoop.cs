@@ -78,6 +78,7 @@ namespace Eco
             confirm.AddBinding("<Keyboard>/r");
             confirm.AddBinding("<Gamepad>/start");
             pause = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
+            pause.AddBinding("<Keyboard>/p");
             pause.AddBinding("<Gamepad>/select");
             confirm.Enable();
             pause.Enable();

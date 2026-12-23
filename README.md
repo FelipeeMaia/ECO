@@ -18,7 +18,7 @@ Requires **Unity 6000.6.9f1** (URP) and Git LFS. Open `Assets/_Eco/Eco.unity` an
 | Aim and shoot | Mouse, left button | Right stick, RT |
 | Dodge | Space or right button | LT or A |
 | Start or restart | Enter or R | Start |
-| Pause | Esc | Select |
+| Pause | P or Esc | Select |
 | Show what the station has learned | Tab | |
 
 ## How the Echo works

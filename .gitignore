@@ -20,3 +20,6 @@ sysinfo.txt
 *.aab
 *.unitypackage
 *.DS_Store
+
+# Left behind by Burst when building for web
+/Data/

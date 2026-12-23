@@ -45,6 +45,11 @@ namespace Eco
             Add(Sound.Win, 1.2f, 330, 990, 0.02f, 3);
             Add(Sound.Lose, 1.2f, 260, 65, 0.1f, 3);
 
+            // No navegador o som decodifica depois do pedido; sem isto, a primeira vez de cada um sai muda.
+            foreach (SoundBank bank in config.sounds)
+                foreach (AudioClip clip in bank.clips)
+                    clip.LoadAudioData();
+
             voices = new AudioSource[16];
             for (int i = 0; i < voices.Length; i++)
             {

@@ -122,7 +122,7 @@ namespace Eco
                 case RunState.Ready:
                     title.text = "ECO";
                     subtitle.text = "A estação lembra de como você luta.";
-                    report.text = "WASD move   |   Mouse mira e atira   |   Espaço esquiva\nEsc pausa   |   Tab mostra o que a estação aprendeu";
+                    report.text = "WASD move   |   Mouse mira e atira   |   Espaço esquiva\nP pausa   |   Tab mostra o que a estação aprendeu";
                     prompt.text = "ENTER para começar";
                     break;
                 case RunState.Won:

@@ -154,6 +154,12 @@ namespace Eco.EditorTools
                 var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AssetDatabase.GUIDToAssetPath(guid));
                 asset.msaaSampleCount = 4;
                 asset.shadowDistance = 45;
+                // O navegador usa o nível "Mobile": mesma nitidez do PC, sem o oclusor de ambiente.
+                asset.renderScale = 1;
+                asset.mainLightShadowmapResolution = 2048;
+                var data = new SerializedObject(asset);
+                data.FindProperty("m_SoftShadowsSupported").boolValue = true;
+                data.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(asset);
             }
         }
