@@ -28,7 +28,7 @@ namespace Eco
             root.pickingMode = PickingMode.Ignore;
 
             hurt = Fill(root);
-            hurt.style.borderTopWidth = hurt.style.borderBottomWidth = hurt.style.borderLeftWidth = hurt.style.borderRightWidth = 22;
+            hurt.style.borderTopWidth = hurt.style.borderBottomWidth = hurt.style.borderLeftWidth = hurt.style.borderRightWidth = 14;
             hurt.style.borderTopColor = hurt.style.borderBottomColor = hurt.style.borderLeftColor = hurt.style.borderRightColor = Palette.Hostile;
             hurt.style.opacity = 0;
 

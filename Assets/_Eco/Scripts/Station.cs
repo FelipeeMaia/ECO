@@ -19,13 +19,14 @@ namespace Eco
     /// Gera a estação a partir de uma semente: um caminho de salas com cobertura simétrica.
     public class Station : MonoBehaviour
     {
-        const float HalfX = 13, HalfZ = 9, Corridor = 5, DoorHalf = 2, GateOpen = -0.95f, GateClosed = 0.35f, WallHeight = 1.15f, Thickness = 1;
+        const float HalfX = 13, HalfZ = 9, Corridor = 5, DoorHalf = 2, GateOpen = -0.95f, GateClosed = 0.35f, WallHeight = 1.15f, CoverHeight = 1.25f, Thickness = 1;
         static readonly Vector2Int[] steps = { Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down };
 
         public readonly List<Room> rooms = new List<Room>();
         public int Seed { get; private set; }
         public Room Current { get; private set; }
 
+        readonly MeshBatch floors = new MeshBatch(), walls = new MeshBatch(), covers = new MeshBatch();
         EcoConfig config;
         System.Random random;
 
@@ -74,17 +75,8 @@ namespace Eco
 
         void BuildRoom(Room room, Vector2Int? a, Vector2Int? b)
         {
-            Transform root = new GameObject($"Sala {room.index} ({room.kind})").transform;
-            root.SetParent(transform, false);
-            root.position = room.center;
-            Floor(root, Vector3.zero, new Vector3(HalfX * 2 + Thickness * 2, 0.2f, HalfZ * 2 + Thickness * 2));
-
-            for (int x = 0; x < 6; x++)
-                for (int z = x % 2; z < 4; z += 2)
-                    Shapes.Make(PrimitiveType.Cube, root,
-                        new Vector3((x + 0.5f) * HalfX / 3 - HalfX, -0.09f, (z + 0.5f) * HalfZ / 2 - HalfZ),
-                        new Vector3(HalfX / 3 - 0.08f, 0.2f, HalfZ / 2 - 0.08f), config.floorAlt);
-
+            Transform root = Section($"Sala {room.index} ({room.kind})", room.center);
+            Floor(HalfX + Thickness, HalfZ + Thickness);
             foreach (Vector2Int side in steps)
             {
                 bool door = side == a || side == b;
@@ -103,6 +95,36 @@ namespace Eco
                 room.gates.Add(Gate(root, origin, along));
             }
             if (room.kind != RoomKind.Start) Furnish(root, room.kind);
+            Finish(root);
+        }
+
+        void BuildCorridor(Vector3 from, Vector2Int side)
+        {
+            bool horizontal = side.x != 0;
+            Vector3 forward = new Vector3(side.x, 0, side.y);
+            Vector3 along = horizontal ? Vector3.forward : Vector3.right;
+            float length = Corridor - Thickness * 2;
+            float width = DoorHalf + Thickness;
+            Transform root = Section("Corredor", from + forward * ((horizontal ? HalfX : HalfZ) + Corridor * 0.5f));
+            Floor(horizontal ? length * 0.5f : width, horizontal ? width : length * 0.5f);
+            Wall(root, along * (DoorHalf + Thickness * 0.5f), forward, length);
+            Wall(root, -along * (DoorHalf + Thickness * 0.5f), forward, length);
+            Finish(root);
+        }
+
+        Transform Section(string label, Vector3 center)
+        {
+            Transform root = new GameObject(label).transform;
+            root.SetParent(transform, false);
+            root.position = center;
+            return root;
+        }
+
+        void Finish(Transform root)
+        {
+            floors.Build("Piso", root, config.stationFloor);
+            walls.Build("Paredes", root, config.stationWall);
+            covers.Build("Cobertura", root, config.stationCover);
         }
 
         /// A cruz central fica sempre livre, então toda porta alcança toda porta.
@@ -114,55 +136,66 @@ namespace Eco
             {
                 float x = blocks == 1 ? Range(5f, 8.5f) : i == 0 ? Range(4.5f, 5.5f) : Range(9f, 10f);
                 float z = Range(4f, 5.5f);
-                float sizeX = Range(1.2f, 2.4f), sizeZ = Range(1.2f, 2.2f), height = Range(1.1f, 1.25f);
+                Mesh piece = config.coverPieces[random.Next(config.coverPieces.Length)];
+                Bounds bounds = piece.bounds;
+                float scale = Range(1.8f, 2.3f) / Mathf.Max(bounds.size.x, bounds.size.z);
+                float height = Mathf.Min(CoverHeight, bounds.size.y * scale);
+                bool turned = random.Next(2) == 0;
                 for (int q = 0; q < 4; q++)
                 {
                     if (!mirror && i == 1 && q % 2 == 1) continue;
-                    var position = new Vector3(q < 2 ? x : -x, height * 0.5f, q % 2 == 0 ? z : -z);
-                    Block(root, position, new Vector3(sizeX, height, sizeZ), config.prop);
-                    Shapes.Make(PrimitiveType.Cube, root, position + Vector3.up * (height * 0.5f), new Vector3(sizeX * 0.8f, 0.08f, sizeZ * 0.8f), config.dark);
+                    var position = new Vector3(q < 2 ? x : -x, 0, q % 2 == 0 ? z : -z);
+                    float yaw = (turned ? 90 : 0) + (q % 2 == 0 ? 180 : 0);
+                    var size = new Vector3(scale, height / bounds.size.y, scale);
+                    Vector3 offset = Quaternion.Euler(0, yaw, 0) * Vector3.Scale(new Vector3(bounds.center.x, bounds.min.y, bounds.center.z), size);
+                    covers.Add(piece, position - offset, yaw, size);
+                    float sizeX = bounds.size.x * scale, sizeZ = bounds.size.z * scale;
+                    Solid(root, position, turned ? new Vector3(sizeZ, 0, sizeX) : new Vector3(sizeX, 0, sizeZ));
                 }
             }
         }
 
-        void BuildCorridor(Vector3 from, Vector2Int side)
+        void Floor(float halfX, float halfZ)
         {
-            bool horizontal = side.x != 0;
-            Vector3 forward = new Vector3(side.x, 0, side.y);
-            Vector3 along = horizontal ? Vector3.forward : Vector3.right;
-            float length = Corridor - Thickness * 2;
-            Vector3 center = from + forward * ((horizontal ? HalfX : HalfZ) + Corridor * 0.5f);
-            Transform root = new GameObject("Corredor").transform;
-            root.SetParent(transform, false);
-            root.position = center;
-            float width = DoorHalf * 2 + Thickness * 2;
-            Floor(root, Vector3.zero, horizontal ? new Vector3(length, 0.2f, width) : new Vector3(width, 0.2f, length));
-            Wall(root, along * (DoorHalf + Thickness * 0.5f), forward, length);
-            Wall(root, -along * (DoorHalf + Thickness * 0.5f), forward, length);
+            int countX = Mathf.Max(1, Mathf.RoundToInt(halfX)), countZ = Mathf.Max(1, Mathf.RoundToInt(halfZ));
+            float sizeX = halfX * 2 / countX, sizeZ = halfZ * 2 / countZ;
+            for (int x = 0; x < countX; x++)
+                for (int z = 0; z < countZ; z++)
+                {
+                    Mesh piece = Pick(config.floorPieces, 0.16f);
+                    var position = new Vector3((x + 0.5f) * sizeX - halfX, -piece.bounds.max.y, (z + 0.5f) * sizeZ - halfZ);
+                    floors.Add(piece, position, 0, new Vector3(sizeX, 1, sizeZ));
+                }
         }
-
-        void Floor(Transform root, Vector3 position, Vector3 size) =>
-            Shapes.Make(PrimitiveType.Cube, root, position + Vector3.down * 0.1f, size, config.floor);
 
         void Wall(Transform root, Vector3 position, Vector3 along, float length)
         {
-            Vector3 size = Mathf.Abs(along.x) > 0.5f ? new Vector3(length, WallHeight, Thickness) : new Vector3(Thickness, WallHeight, length);
-            Block(root, position + Vector3.up * (WallHeight * 0.5f), size, config.wall);
-            Vector3 trim = size + new Vector3(0.12f, 0, 0.12f);
-            trim.y = 0.22f;
-            Shapes.Make(PrimitiveType.Cube, root, position + Vector3.up * 0.11f, trim, config.dark);
+            bool alongX = Mathf.Abs(along.x) > 0.5f;
+            int count = Mathf.Max(1, Mathf.RoundToInt(length / 2));
+            float width = length / count;
+            for (int i = 0; i < count; i++)
+            {
+                Mesh piece = Pick(config.wallPieces, 0.2f);
+                Vector3 p = position + along * ((i + 0.5f) * width - length * 0.5f);
+                walls.Add(piece, p, alongX ? 0 : 90, new Vector3(width, WallHeight, Thickness / config.wallPieces[0].bounds.size.z));
+            }
+            Solid(root, position, alongX ? new Vector3(length, 0, Thickness) : new Vector3(Thickness, 0, length));
         }
 
-        /// Baixo para não esconder ninguém, mas com colisor alto para barrar tiros e visão.
-        static void Block(Transform root, Vector3 position, Vector3 size, Material material)
+        /// A primeira peça é a comum; as outras são detalhe ocasional.
+        Mesh Pick(Mesh[] pieces, float detail) =>
+            pieces.Length > 1 && random.NextDouble() < detail ? pieces[1 + random.Next(pieces.Length - 1)] : pieces[0];
+
+        /// Colisor mais alto que o visual: nada esconde ninguém, mas tiros e visão são barrados.
+        static void Solid(Transform root, Vector3 position, Vector3 footprint)
         {
-            GameObject go = Shapes.Make(PrimitiveType.Cube, root, position, size, material, default, true);
-            var box = go.GetComponent<BoxCollider>();
-            float height = 2.4f / size.y;
-            box.size = new Vector3(1, height, 1);
-            box.center = new Vector3(0, (height - 1) * 0.5f, 0);
+            var go = new GameObject("Colisor");
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = position;
+            var box = go.AddComponent<BoxCollider>();
+            box.size = new Vector3(footprint.x, 2.4f, footprint.z);
+            box.center = Vector3.up * 1.2f;
         }
-
         Transform Gate(Transform root, Vector3 position, Vector3 along)
         {
             Vector3 size = Mathf.Abs(along.x) > 0.5f ? new Vector3(DoorHalf * 2, 1.6f, 0.4f) : new Vector3(0.4f, 1.6f, DoorHalf * 2);

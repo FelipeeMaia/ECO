@@ -1,32 +1,52 @@
 # ECO
 
-Roguelite de ação com visão de cima. A estação grava como você luta e cria um Eco com os seus hábitos.
+A top-down action roguelite made in Unity. The station records how you fight and builds an Echo out of your own habits. To win, you have to stop playing like yourself.
 
-**Unity 6000.6.9f1, URP.** Abra `Assets/_Eco/Eco.unity` e aperte Play.
+![Fighting the Echo](docs/echo-fight.png)
 
-| Ação | Teclado e mouse | Gamepad |
+**Status:** prototype in development. In-game text is in Brazilian Portuguese.
+
+## Running it
+
+Requires **Unity 6000.6.9f1** (URP) and Git LFS. Open `Assets/_Eco/Eco.unity` and press Play.
+
+| Action | Keyboard and mouse | Gamepad |
 |---|---|---|
-| Mover | WASD | Analógico esquerdo |
-| Mirar e atirar | Mouse, botão esquerdo | Analógico direito, RT |
-| Esquivar | Espaço ou botão direito | LT ou A |
-| Pausar | Esc | Select |
-| Ver o que a estação aprendeu | Tab | |
+| Move | WASD | Left stick |
+| Aim and shoot | Mouse, left button | Right stick, RT |
+| Dodge | Space or right button | LT or A |
+| Start or restart | Enter or R | Start |
+| Pause | Esc | Select |
+| Show what the station has learned | Tab | |
 
-## Como o Eco funciona
+## How the Echo works
 
-O jogo registra oito hábitos: lado e momento da esquiva, recuo ao levar dano, uso de cobertura, sentido do giro, distância de luta (longe ou perto) e insistência no gatilho. O Eco usa até três dos mais fortes, cada um com um ataque próprio.
+The game tracks eight habits: which way you dodge, dodging too early, retreating when hurt, hiding behind cover, circling direction, fighting from afar, fighting up close, and holding down the trigger. The Echo exploits up to three of your strongest ones, each with its own attack.
 
-- **Quebrar um hábito:** resistir duas vezes ao mesmo ataque atordoa o Eco, que passa a sofrer o dobro de dano.
-- **Previsão:** ele acompanha a sequência das esquivas, então apenas trocar de lado não basta.
-- **Reaprendizado:** com metade da vida, troca o que sabia pelo que viu naquela luta.
+- **Breaking a habit:** resist the same attack twice and the Echo is stunned, taking double damage.
+- **Prediction:** it follows the sequence of your dodges, so simply switching sides is not enough.
+- **Relearning:** at half health it drops what it knew and uses what it saw in the current fight.
 
-## Onde mexer
+Your profile carries over between runs, so each Echo is based on your previous attempt.
 
-- `Assets/_Eco/EcoConfig.asset`: todos os números de design.
-- `PlayerProfile.cs`: o que é aprendido sobre o jogador.
-- `EchoBrain.cs`: como o Eco imita e antecipa.
-- `Habit.cs` e `DodgePredictor.cs`: quais hábitos existem e como a esquiva é prevista.
-- `Station.cs`: geração das salas.
-- Menu **ECO > Reconstruir cena**: refaz cena, materiais e luz (sobrescreve ajustes manuais neles).
+## Where to look
 
-**Estado:** protótipo em desenvolvimento, com arte e áudio provisórios gerados por código.
+Everything lives in `Assets/_Eco`.
+
+- `EcoConfig.asset`: every design number, from dash speed to Echo health.
+- `Scripts/PlayerProfile.cs`: what is recorded about the player.
+- `Scripts/Habit.cs` and `Scripts/DodgePredictor.cs`: which habits exist and how the next dodge is predicted.
+- `Scripts/EchoBrain.cs`: how the Echo imitates, exploits and relearns.
+- `Scripts/Commands.cs`: the command interface shared by the player, the enemies and the Echo.
+- `Scripts/Station.cs`: procedural room generation.
+- **ECO > Reconstruir cena** (editor menu): rebuilds the scene, materials and lighting. It overwrites manual changes to those.
+
+## Credits
+
+Third-party assets, all released under [CC0](http://creativecommons.org/publicdomain/zero/1.0/):
+
+- Astronaut: [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html) by Quaternius
+- Station pieces: [Space Station Kit](https://kenney.nl/assets/space-station-kit) by Kenney (recolored)
+- Sound effects: [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds) by Kenney
+
+Music and the remaining sound effects are synthesized in code.

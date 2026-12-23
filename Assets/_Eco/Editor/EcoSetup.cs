@@ -37,6 +37,7 @@ namespace Eco.EditorTools
             config.telegraph = Transparent("Telegraph", "Universal Render Pipeline/Unlit", Palette.Hostile.WithAlpha(0.32f));
             config.echoGlass = Transparent("EchoGlass", "Universal Render Pipeline/Unlit", Palette.Echo.WithAlpha(0.3f));
             config.particle = Transparent("Particle", "Universal Render Pipeline/Particles/Unlit", new Color(1.6f, 1.6f, 1.6f, 1));
+            EcoArt.Apply(config);
             EditorUtility.SetDirty(config);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -175,7 +176,7 @@ namespace Eco.EditorTools
             return m;
         }
 
-        static Material Lit(string name, Color color, float smoothness)
+        internal static Material Lit(string name, Color color, float smoothness)
         {
             Material m = Mat(name, "Universal Render Pipeline/Lit");
             m.SetColor("_BaseColor", color);

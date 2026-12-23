@@ -2,6 +2,14 @@ using UnityEngine;
 
 namespace Eco
 {
+    [System.Serializable]
+    public class SoundBank
+    {
+        public Sound sound;
+        [Range(0, 1)] public float gain = 0.7f;
+        public AudioClip[] clips;
+    }
+
     /// Todos os números de design em um só lugar. Edite em Assets/_Eco/EcoConfig.asset.
     [CreateAssetMenu(menuName = "ECO/Config")]
     public class EcoConfig : ScriptableObject
@@ -60,7 +68,26 @@ namespace Eco
         [Range(0, 1)] public float effectsVolume = 0.8f;
         [Range(0, 1)] public float musicVolume = 0.5f;
 
+        [Tooltip("Sons gravados. Um som sem banco usa a versão sintetizada")]
+        public SoundBank[] sounds = new SoundBank[0];
+
+        [Header("Personagem")]
+        public GameObject astronaut;
+        public RuntimeAnimatorController astronautMotion;
+        [Tooltip("Desligado, mostra a cabeça original do modelo")]
+        public bool closedHelmet = true;
+
+        [Header("Peças da estação")]
+        public Mesh[] floorPieces;
+        public Mesh[] wallPieces;
+        public Mesh[] coverPieces;
+
         [Header("Materiais")]
+        public Material stationFloor;
+        public Material stationWall;
+        public Material stationCover;
+        public Material playerSuit;
+        public Material echoSuit;
         public Material floor;
         public Material floorAlt;
         public Material wall;

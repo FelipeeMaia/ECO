@@ -52,9 +52,17 @@ namespace Eco
         public static void Play(Sound sound, float gain = 1)
         {
             if (!instance) return;
+            AudioClip clip = instance.clips[(int)sound];
+            foreach (SoundBank bank in instance.config.sounds)
+            {
+                if (bank.sound != sound || bank.clips.Length == 0) continue;
+                clip = bank.clips[UnityEngine.Random.Range(0, bank.clips.Length)];
+                gain *= bank.gain;
+                break;
+            }
             AudioSource v = instance.voices[instance.next++ % instance.voices.Length];
             v.pitch = UnityEngine.Random.Range(0.94f, 1.06f);
-            v.PlayOneShot(instance.clips[(int)sound], gain * instance.config.effectsVolume);
+            v.PlayOneShot(clip, gain * instance.config.effectsVolume);
         }
 
         void Add(Sound sound, float seconds, float from, float to, float noise, float decay)

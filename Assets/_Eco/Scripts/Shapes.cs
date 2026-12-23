@@ -44,22 +44,10 @@ namespace Eco
             return a;
         }
 
-        static void Humanoid(Transform v, Material body, Material glow, Material dark)
-        {
-            Make(PrimitiveType.Capsule, v, new Vector3(0, 0.95f, 0), new Vector3(0.8f, 0.55f, 0.6f), body);
-            Make(PrimitiveType.Sphere, v, new Vector3(0, 1.7f, 0.05f), Vector3.one * 0.55f, body);
-            Make(PrimitiveType.Cube, v, new Vector3(0, 1.74f, 0.27f), new Vector3(0.42f, 0.14f, 0.14f), glow);
-            Make(PrimitiveType.Cube, v, new Vector3(0, 1.1f, -0.36f), new Vector3(0.5f, 0.6f, 0.26f), dark);
-            Make(PrimitiveType.Cube, v, new Vector3(0, 1.25f, -0.5f), new Vector3(0.12f, 0.4f, 0.06f), glow);
-            Make(PrimitiveType.Cube, v, new Vector3(0.42f, 1.0f, 0.45f), new Vector3(0.18f, 0.22f, 0.9f), dark);
-            Make(PrimitiveType.Capsule, v, new Vector3(-0.2f, 0.35f, 0), new Vector3(0.24f, 0.36f, 0.24f), dark);
-            Make(PrimitiveType.Capsule, v, new Vector3(0.2f, 0.35f, 0), new Vector3(0.24f, 0.36f, 0.24f), dark);
-        }
-
         public static Actor Player(Vector3 position, Transform parent, EcoConfig c)
         {
             Actor a = Base("Player", position, parent, c);
-            Humanoid(a.visual, c.player, c.accent, c.dark);
+            CharacterView.Attach(a, c, c.playerSuit, c.player, c.accent);
             a.team = Team.Player;
             a.color = Palette.Accent;
             a.bulletMaterial = c.accent;
@@ -76,7 +64,7 @@ namespace Eco
         public static Actor Echo(Vector3 position, Transform parent, EcoConfig c)
         {
             Actor a = Base("Eco", position, parent, c);
-            Humanoid(a.visual, c.echoBody, c.echo, c.dark);
+            CharacterView.Attach(a, c, c.echoSuit, c.echoBody, c.echo);
             a.color = Palette.Echo;
             a.bulletMaterial = c.echo;
             a.maxHealth = c.echoHealth;
