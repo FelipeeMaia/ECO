@@ -45,6 +45,10 @@ Everything lives in `Assets/_Eco`.
 - `Scripts/ArmAim.cs`: keeps the gun on target and tucks it in near walls.
 - **ECO > Reconstruir cena** (editor menu): rebuilds the scene, materials and lighting. It overwrites manual changes to those.
 
+## How it was made
+
+ECO is an experiment in agentic development, built in one day in Unity with Claude, an AI coding agent. I directed the design, played every version, and decided what stayed. The dodge predictor, for example, came from a playtest: I noticed that dodging the other way was enough to fool the boss. The 3D models and base sound effects are CC0 assets, listed in the credits.
+
 ## Credits
 
 Third-party assets, all released under [CC0](http://creativecommons.org/publicdomain/zero/1.0/):
