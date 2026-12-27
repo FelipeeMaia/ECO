@@ -32,6 +32,8 @@ namespace Eco.EditorTools
             config.stationFloor = Textured("StationFloor", colors, new Color(0.36f, 0.34f, 0.31f), Color.black);
             config.stationWall = Textured("StationWall", colors, new Color(0.24f, 0.27f, 0.31f), Color.black);
             config.stationCover = Textured("StationCover", colors, new Color(0.7f, 0.68f, 0.64f), Color.black);
+            config.studioRobot = AssetDatabase.LoadAssetAtPath<Texture2D>(Textures + "StudioRobot.png");
+            config.studioName = AssetDatabase.LoadAssetAtPath<Texture2D>(Textures + "StudioName.png");
             Quality();
 
             if (config.sounds.Length > 0) return;

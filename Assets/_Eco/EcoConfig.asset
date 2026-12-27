@@ -107,6 +107,8 @@ MonoBehaviour:
     gain: 1
     clips:
     - {fileID: 8300000, guid: 0f4aff94a00a8ec429abbdffcfcebb68, type: 3}
+  studioRobot: {fileID: 2800000, guid: 8948e6fa158044db917d24ba14c04af3, type: 3}
+  studioName: {fileID: 2800000, guid: 8b8fe606f41743429f998b5c4f064469, type: 3}
   playerModel:
     prefab: {fileID: 2242888416370347441, guid: 46744e8c7ab3c254eb5270719bdcbc83, type: 3}
     motion: {fileID: 9100000, guid: fdc9bbe87507f9e4aa4e11f662af5cba, type: 2}
