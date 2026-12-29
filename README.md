@@ -2,6 +2,8 @@
 
 A top-down action roguelite made in Unity. The station records how you fight and builds an Echo out of your own habits. To win, you have to stop playing like yourself.
 
+**[Read the Game Design Document](https://oneboltshort.notion.site/ECO-4454dca28fbc810fb5add716a2346a6f)**: how the station reads your habits, the attack made for each one, every number and the reasons behind each design decision.
+
 ![Fighting the Echo](docs/echo-fight.png)
 
 ![Combat room](docs/combat.png)
