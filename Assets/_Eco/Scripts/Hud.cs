@@ -13,6 +13,7 @@ namespace Eco
         VisualElement known, knownRows, toast, barTop, barBottom, introRows;
         Label toastPhrase, introLead, introClose;
         SoundButton sound;
+        StudioSplash splash;
         readonly List<HabitBadge> badges = new List<HabitBadge>();
         string knownShown;
         int readsShown = -1;
@@ -117,6 +118,9 @@ namespace Eco
             sound.style.right = 32;
             sound.style.top = 18;
             root.Add(sound);
+
+            splash = StudioSplash.Create(game.config);
+            if (splash != null) root.Add(splash);
         }
 
         void Refresh(RunState state)
@@ -153,7 +157,12 @@ namespace Eco
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            sound.Tick();
+            if (splash != null && !splash.Tick(dt))
+            {
+                splash.RemoveFromHierarchy();
+                splash = null;
+            }
+            if (splash == null) sound.Tick();
             hurtAlpha = Mathf.MoveTowards(hurtAlpha, 0, dt * 1.4f);
             hurt.style.opacity = hurtAlpha;
 

@@ -73,6 +73,8 @@ namespace Eco
         public SoundBank[] sounds = new SoundBank[0];
 
         [Header("Modelos")]
+        public Texture2D studioRobot;
+        public Texture2D studioName;
         public ModelSpec playerModel;
         public ModelSpec echoModel;
         public ModelSpec chaserModel;

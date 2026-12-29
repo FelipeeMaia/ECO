@@ -98,6 +98,7 @@ namespace Eco
 
         void Update()
         {
+            if (StudioSplash.Showing) return;
             if (confirm.WasPressedThisFrame())
             {
                 if (State == RunState.Ready) StartRun();
